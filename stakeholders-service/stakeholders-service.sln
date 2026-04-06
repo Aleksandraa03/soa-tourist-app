@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36414.22 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "stakeholders-service", "stakeholders-service\stakeholders-service.csproj", "{AEE2C493-55EA-482B-A835-1257AC626C1F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AEE2C493-55EA-482B-A835-1257AC626C1F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AEE2C493-55EA-482B-A835-1257AC626C1F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AEE2C493-55EA-482B-A835-1257AC626C1F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AEE2C493-55EA-482B-A835-1257AC626C1F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7EB1569F-48F7-459F-A956-8BDDCD97A2BE}
+	EndGlobalSection
+EndGlobal
