@@ -15,6 +15,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<IProfileService, ProfileService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
