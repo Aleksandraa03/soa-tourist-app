@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using stakeholders_service.Data;
+using stakeholders_service.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddScoped<IAuthService, AuthService>();
 // Add services to the container.
-
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
