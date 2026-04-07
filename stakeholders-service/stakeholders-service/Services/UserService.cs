@@ -1,0 +1,29 @@
+﻿using stakeholders_service.Data;
+using stakeholders_service.DTOs;
+
+namespace stakeholders_service.Services
+{
+    public class UserService : IUserService
+    {
+        private readonly AppDbContext _context;
+
+        public UserService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public List<UserListDto> GetAllUsers()
+        {
+            return _context.Users
+                .Select(user => new UserListDto
+                {
+                    Id = user.Id,
+                    Username = user.Username,
+                    Email = user.Email,
+                    Role = user.Role.ToString()
+                })
+                .ToList();
+
+        }
+    }
+}
