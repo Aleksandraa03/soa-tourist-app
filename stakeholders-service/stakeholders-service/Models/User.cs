@@ -7,5 +7,7 @@
         public string PasswordHash { get; set; } = string.Empty;
         public UserRole Role { get; set; }
         public bool IsBlocked { get; set; } = false;
+
+        public Profile Profile { get; set; }
     }
 }
