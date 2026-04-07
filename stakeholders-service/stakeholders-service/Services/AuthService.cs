@@ -8,10 +8,14 @@ namespace stakeholders_service.Services
     public class AuthService: IAuthService
     {
         private readonly AppDbContext _context;
+        private readonly IJwtService _jwtService;
 
-        public AuthService(AppDbContext context)
+
+        public AuthService(AppDbContext context, IJwtService jwtService)
         {
             _context = context;
+            _jwtService = jwtService;
+
         }
 
         public UserResponseDto Register(RegisterDto dto)
@@ -71,6 +75,30 @@ namespace stakeholders_service.Services
                 Email = user.Email,
                 Role = user.Role.ToString()
             };
+        }
+
+        public LoginResponseDto Login(LoginDto dto) {
+
+            var user = _context.Users.FirstOrDefault(u =>u.Username == dto.UsernameOrEmail || u.Email == dto.UsernameOrEmail);
+            if (user == null)
+            {
+                throw new Exception("Invalid username/email or password.");
+            }
+
+            if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
+            {
+                throw new Exception("Invalid username/email or password.");
+            }
+
+            var token = _jwtService.GenerateToken(user);
+
+            return new LoginResponseDto
+            {
+                Token = token,
+                Username = user.Username,
+                Role = user.Role.ToString()
+            };
+
         }
 
         private string HashPassword(string password)

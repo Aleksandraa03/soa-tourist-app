@@ -29,5 +29,25 @@ namespace StakeholdersService.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+
+        [HttpPost("login")]
+        public IActionResult Login([FromBody] LoginDto dto)
+        {
+            try
+            {
+                var token = _authService.Login(dto);
+
+                return Ok(new
+                {
+                    token = token,
+                    message = "Uspešan login"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }
