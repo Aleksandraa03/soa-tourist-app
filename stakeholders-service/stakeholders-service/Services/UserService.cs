@@ -25,5 +25,18 @@ namespace stakeholders_service.Services
                 .ToList();
 
         }
+
+        public bool BlockUser(int id)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.Id == id);
+
+            if (user == null)
+                return false;
+
+            user.IsBlocked = true;
+            _context.SaveChanges();
+
+            return true;
+        }
     }
 }
