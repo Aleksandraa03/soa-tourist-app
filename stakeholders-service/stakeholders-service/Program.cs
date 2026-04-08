@@ -22,6 +22,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular",
+        policy => policy.AllowAnyOrigin()
+                        .AllowAnyHeader()
+                        .AllowAnyMethod());
+});
+
 
 
 var key = builder.Configuration["Jwt:Key"];
@@ -72,6 +80,8 @@ builder.Services.AddSwaggerGen(options =>
 
 
 var app = builder.Build();
+app.UseCors("AllowAngular");
+
 
 using (var scope = app.Services.CreateScope())
 {
