@@ -47,7 +47,7 @@ export class LoginComponent {
 
         this.successMessage = 'Login successful!';
 
-        this.router.navigate(['/register']);
+        this.router.navigate(['/admin/users']);
       },
       error: (err) => {
         console.error('Login failed', err);

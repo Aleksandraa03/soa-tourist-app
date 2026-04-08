@@ -20,10 +20,10 @@ namespace stakeholders_service.Services
                     Id = user.Id,
                     Username = user.Username,
                     Email = user.Email,
-                    Role = user.Role.ToString()
+                    Role = user.Role.ToString(),
+                    IsBlocked = user.IsBlocked
                 })
                 .ToList();
-
         }
 
         public bool BlockUser(int id)
