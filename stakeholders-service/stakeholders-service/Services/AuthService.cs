@@ -85,6 +85,12 @@ namespace stakeholders_service.Services
                 throw new Exception("Invalid username/email or password.");
             }
 
+            if (user.IsBlocked)
+            {
+                throw new Exception("User is blocked");
+            }
+
+
             if (!BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             {
                 throw new Exception("Invalid username/email or password.");

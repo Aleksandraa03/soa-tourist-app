@@ -23,5 +23,19 @@ namespace stakeholders_service.Controllers
                 var users = _userService.GetAllUsers();
                 return Ok(users);
             }
-        }
+
+
+            [Authorize(Roles = "Administrator")]
+            [HttpPut("block/{id}")]
+            public IActionResult BlockUser(int id)
+            {
+                var success = _userService.BlockUser(id);
+
+                if (!success)
+                    return NotFound();
+
+                return Ok("User blocked");
+            }
+
+    }
 }
