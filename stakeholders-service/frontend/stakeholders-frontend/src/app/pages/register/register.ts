@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
+
 
 
 
@@ -21,7 +23,11 @@ export class RegisterComponent {
   successMessage = '';
 
 
-  constructor(private authService: AuthService) {}
+    constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
+
 
   register() {
     this.errorMessage = '';
@@ -51,9 +57,15 @@ export class RegisterComponent {
 
     this.authService.register(data).subscribe({
       next: (res) => {
-        console.log('Uspešno registrovan', res);
-        this.successMessage = 'Registration successful!';
-      },
+      console.log('Uspešno registrovan', res);
+      this.successMessage = 'Registration successful!';
+
+      setTimeout(() => {
+        this.router.navigate(['/login']);
+      }, 1000);
+    },
+
+
       error: (err) => {
         console.error('Greška', err);
         this.errorMessage = 'Registration failed.';

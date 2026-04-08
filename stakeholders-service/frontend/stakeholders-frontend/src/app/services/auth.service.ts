@@ -13,4 +13,7 @@ private apiUrl = 'http://localhost:5258/api/auth';
   register(data: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/register`, data);
   }
+  login(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/login`, data);
+  }
 }
