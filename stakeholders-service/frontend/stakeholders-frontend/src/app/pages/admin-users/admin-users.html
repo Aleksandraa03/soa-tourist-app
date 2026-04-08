@@ -1,0 +1,41 @@
+<div class="admin-users-page">
+  <div class="admin-users-card">
+    <h1>All Users</h1>
+    <p class="subtitle">Admin overview of all registered accounts</p>
+
+    <div *ngIf="loading" class="info-message">
+      Loading users...
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!loading && !errorMessage">
+      <table *ngIf="users.length > 0; else noUsers">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.id }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.isBlocked ? 'Blocked' : 'Active' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ng-template #noUsers>
+        <p class="info-message">No users found.</p>
+      </ng-template>
+    </div>
+  </div>
+</div>
