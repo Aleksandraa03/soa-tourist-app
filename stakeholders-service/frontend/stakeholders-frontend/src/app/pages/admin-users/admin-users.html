@@ -1,41 +1,46 @@
 <div class="admin-users-page">
   <div class="admin-users-card">
-    <h1>All Users</h1>
-    <p class="subtitle">Admin overview of all registered accounts</p>
+    <h1>Users Management</h1>
+    <p class="subtitle">View and block user accounts</p>
+    
 
-    <div *ngIf="loading" class="info-message">
-      Loading users...
-    </div>
+    <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
-    <div *ngIf="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
+    <table *ngIf="!loading && users.length > 0">
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Blocked</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role }}</td>
+          <td>{{ user.isBlocked ? 'Yes' : 'No' }}</td>
+          <td>
+            <button
+            class="block-btn"
+            type="button"
+            (click)="onBlockUser(user.id)"
+            [disabled]="user.isBlocked || user.role === 'Administrator'"
+            >
+            {{ user.role === 'Administrator' ? 'Admin' : (user.isBlocked ? 'Blocked' : 'Block') }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-    <div *ngIf="!loading && !errorMessage">
-      <table *ngIf="users.length > 0; else noUsers">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let user of users">
-            <td>{{ user.id }}</td>
-            <td>{{ user.username }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ user.isBlocked ? 'Blocked' : 'Active' }}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <ng-template #noUsers>
-        <p class="info-message">No users found.</p>
-      </ng-template>
-    </div>
+    <ng-template #noUsers>
+      <p>No users found.</p>
+    </ng-template>
   </div>
 </div>
