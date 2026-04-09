@@ -1,0 +1,36 @@
+# Binaries / build output
+/bin/
+/build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binaries
+*.test
+
+# Coverage files
+*.out
+coverage.out
+
+# Dependency directory 
+vendor/
+
+# Go workspace 
+go.work
+go.work.sum
+
+# Logs & temp
+*.log
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# GoLand / JetBrains
+.idea/
