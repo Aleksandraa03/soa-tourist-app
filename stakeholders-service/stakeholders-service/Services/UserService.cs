@@ -33,6 +33,9 @@ namespace stakeholders_service.Services
             if (user == null)
                 return false;
 
+            if (user.Role.ToString() == "Administrator")
+                return false;
+
             user.IsBlocked = true;
             _context.SaveChanges();
 

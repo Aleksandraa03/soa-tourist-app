@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AdminService } from '../../services/admin.service';
 import { User } from '../../models/user.model';
@@ -14,25 +14,55 @@ export class AdminUsersComponent implements OnInit {
   users: User[] = [];
   loading = true;
   errorMessage = '';
+  successMessage: string = '';
 
-  constructor(private adminService: AdminService) {}
+  constructor(
+  private adminService: AdminService,
+  private cdr: ChangeDetectorRef,
+  private ngZone: NgZone
+) {}
 
   ngOnInit(): void {
     this.loadUsers();
   }
 
   loadUsers(): void {
-    this.adminService.getAllUsers().subscribe({
-      next: (data) => {
-        console.log('USERS RESPONSE:', data);
-        this.users = data;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Greška pri učitavanju korisnika:', err);
-        this.errorMessage = 'Neuspešno učitavanje korisnika.';
-        this.loading = false;
-      }
-    });
-  }
+  this.loading = true;
+
+  this.adminService.getAllUsers().subscribe({
+    next: (data) => {
+      console.log('USERS RESPONSE:', data);
+      this.users = [...data];
+      this.loading = false;
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('Greška pri učitavanju korisnika:', err);
+      this.errorMessage = 'Neuspešno učitavanje korisnika.';
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
+  });
+}
+
+  onBlockUser(userId: number): void {
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  this.adminService.blockUser(userId).subscribe({
+    next: () => {
+      this.successMessage = 'User blocked successfully.';
+
+      this.users = this.users.map(user =>
+        user.id === userId
+          ? { ...user, isBlocked: true }
+          : user
+      );
+    },
+    error: (err) => {
+      console.error('Greška pri blokiranju korisnika:', err);
+      this.errorMessage = 'Failed to block user.';
+    }
+  });
+}
 }

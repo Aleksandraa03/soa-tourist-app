@@ -11,15 +11,21 @@ export class AdminService {
 
   constructor(private http: HttpClient) {}
 
-  getAllUsers(): Observable<User[]> {
+  private getAuthHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');
-    console.log('TOKEN FROM LOCALSTORAGE:', token);
-    console.log('USERS URL:', this.apiUrl);
 
-    const headers = new HttpHeaders({
+    return new HttpHeaders({
       Authorization: `Bearer ${token}`
     });
+  }
 
-    return this.http.get<User[]>(this.apiUrl, { headers });
+  getAllUsers(): Observable<User[]> {
+  const headers = this.getAuthHeaders();
+  return this.http.get<User[]>(`${this.apiUrl}?t=${Date.now()}`, { headers });
+    }
+
+  blockUser(id: number): Observable<any> {
+    const headers = this.getAuthHeaders();
+    return this.http.put(`${this.apiUrl}/block/${id}`, {}, { headers });
   }
 }
