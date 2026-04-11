@@ -13,6 +13,7 @@ type Blog struct {
 	Description string      `json:"description" gorm:"not null;type:text"` 
 	CreatedAt   time.Time   `json:"createdAt"`
 	Images      []BlogImage `json:"images,omitempty" gorm:"foreignKey:BlogID;constraint:OnDelete:CASCADE;"`
+	Comments 	[]Comment   `json:"comments,omitempty" gorm:"foreignKey:BlogID;constraint:OnDelete:CASCADE;"`
 }
 
 func (blog *Blog) BeforeCreate(tx *gorm.DB) error {
