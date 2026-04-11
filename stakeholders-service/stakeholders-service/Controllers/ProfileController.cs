@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using stakeholders_service.DTOs;
 using stakeholders_service.Services;
 
@@ -26,9 +28,18 @@ public class ProfileController : ControllerBase
         return Ok(profile);
     }
 
+    [Authorize]
     [HttpPut("{userId:int}")]
     public IActionResult UpdateProfile(int userId, [FromBody] UpdateProfileDto dto)
     {
+        var claimValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(claimValue, out var loggedUserId))
+            return Unauthorized();
+
+        if (loggedUserId != userId)
+            return Forbid();
+
         try
         {
             var updated = _profileService.UpdateProfile(userId, dto);
