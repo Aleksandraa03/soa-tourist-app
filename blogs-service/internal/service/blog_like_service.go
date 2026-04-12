@@ -10,11 +10,21 @@ type BlogLikeService struct {
 }
 
 func (service *BlogLikeService) ToggleLike(like *model.BlogLike) (bool, error) {
-	//exists, err := service.repo.Exists(like)
+	exists, err := service.BlogLikeRepository.Exists(like)
+
+	if err != nil {
+		return false, err
+	}
+
+	if exists {
+		if err := service.BlogLikeRepository.RemoveLike(like); err != nil {
+			return false, err
+		}
+		return false, nil
+	}
 
 	if err := service.BlogLikeRepository.CreateLike(like); err != nil {
 		return false, err
 	}
-
 	return true, nil
 }

@@ -3,6 +3,7 @@ package repo
 import (
 	"api_service/internal/model"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -18,4 +19,18 @@ func (repo *BlogRepository) CreateBlog(blog *model.Blog) error {
 
 	println("Rows affected: ", dbResult.RowsAffected)
 	return nil
+}
+
+func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
+	var blog model.Blog
+
+	result := repo.DatabaseConnection.
+		Preload("Images").
+		First(&blog, "id = ?", id)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return &blog, nil
 }

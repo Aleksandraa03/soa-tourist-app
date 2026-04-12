@@ -46,7 +46,7 @@ func (handler *BlogHandler) ToggleLike(writer http.ResponseWriter, req *http.Req
 		return
 	}
 
-	// 2. Validacija (bitno!)
+	// 2. Validacija
 	if like.BlogID == uuid.Nil || like.UserID == uuid.Nil {
 		http.Error(writer, "Missing blogId or userId", http.StatusBadRequest)
 		return
@@ -59,27 +59,27 @@ func (handler *BlogHandler) ToggleLike(writer http.ResponseWriter, req *http.Req
 		return
 	}
 
-	// 4. Uzmi broj lajkova
-	// likesCount, err := handler.BlogLikeService.CountByBlogID(like.BlogID)
-	// if err != nil {
-	// 	http.Error(writer, "Error while counting likes", http.StatusInternalServerError)
-	// 	return
-	// }
+	// 4. Broj lajkova
+	likesCount, err := handler.BlogLikeService.BlogLikeRepository.CountByBlogID(like.BlogID)
+	if err != nil {
+		http.Error(writer, "Error while counting likes", http.StatusInternalServerError)
+		return
+	}
 
-	// 5. Uzmi blog (pretpostavka da imaš ovu metodu)
-	// blog, err := handler.BlogService.GetByID(like.BlogID)
-	// if err != nil {
-	// 	http.Error(writer, "Blog not found", http.StatusNotFound)
-	// 	return
-	// }
+	// 5. Blog
+	blog, err := handler.BlogService.GetByID(like.BlogID)
+	if err != nil {
+		http.Error(writer, "Blog not found", http.StatusNotFound)
+		return
+	}
 
 	// 6. Response DTO
 	response := map[string]interface{}{
-		// "id":          blog.ID,
-		// "title":       blog.Title,
-		// "description": blog.Description,
-		// "likesCount":  likesCount,
-		"isLiked": isLiked,
+		"id":          blog.ID,
+		"title":       blog.Title,
+		"description": blog.Description,
+		"likesCount":  likesCount,
+		"isLiked":     isLiked,
 	}
 
 	// 7. Response
