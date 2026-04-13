@@ -1,0 +1,108 @@
+version: '3.9'
+
+services:
+  blogs-service:
+    build:
+      context: ./blogs-service
+      dockerfile: Dockerfile
+    container_name: blogs-service
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: blogs-db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: root
+      DB_NAME: blogs_db
+      APP_PORT: 8080
+    depends_on:
+      blogs-db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  blogs-db:
+    image: postgres:16
+    container_name: blogs-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: blogs_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - blogs-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blogs_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  stakeholders-service:
+    build:
+      context: ./stakeholders-service/stakeholders-service
+      dockerfile: Dockerfile
+      target: final
+    container_name: stakeholders-service
+    ports:
+      - "5258:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=stakeholders-db;Port=5432;Database=stakeholders_db;Username=postgres;Password=root
+      Jwt__Key: ovo-je-moj-jako-dugacak-tajni-kljuc-123456789
+      Jwt__Issuer: stakeholders_service
+      Jwt__Audience: stakeholders_service_users
+    depends_on:
+      stakeholders-db:
+        condition: service_healthy
+      stakeholders-migration:
+        condition: service_completed_successfully
+    restart: on-failure
+    networks:
+      - soa-network
+
+  stakeholders-migration:
+    build:
+      context: ./stakeholders-service/stakeholders-service
+      dockerfile: Dockerfile
+      target: execute-migration
+    container_name: stakeholders-migration
+    environment:
+      ConnectionStrings__DefaultConnection: Host=stakeholders-db;Port=5432;Database=stakeholders_db;Username=postgres;Password=root
+    depends_on:
+      stakeholders-db:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  stakeholders-db:
+    image: postgres:13
+    container_name: stakeholders-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: stakeholders_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - stakeholders-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stakeholders_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: always
+    networks:
+      - soa-network
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  blogs-db-data:
+  stakeholders-db-data:
