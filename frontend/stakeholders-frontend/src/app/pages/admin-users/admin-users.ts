@@ -58,10 +58,17 @@ export class AdminUsersComponent implements OnInit {
           ? { ...user, isBlocked: true }
           : user
       );
+      this.cdr.detectChanges();
+
+      setTimeout(() => {
+        this.successMessage = '';
+        this.cdr.detectChanges();
+      }, 2000);
     },
     error: (err) => {
       console.error('Greška pri blokiranju korisnika:', err);
       this.errorMessage = 'Failed to block user.';
+      this.cdr.detectChanges();
     }
   });
 }
