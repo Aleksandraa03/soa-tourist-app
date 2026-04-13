@@ -24,7 +24,7 @@ func getEnv(key, fallback string) string {
 }
 
 func initDB() *gorm.DB {
-	host := getEnv("DB_HOST", "postgres")
+	host := getEnv("DB_HOST", "localhost")
 	user := getEnv("DB_USER", "postgres")
 	password := getEnv("DB_PASSWORD", "root")
 	dbname := getEnv("DB_NAME", "blogs_db")
