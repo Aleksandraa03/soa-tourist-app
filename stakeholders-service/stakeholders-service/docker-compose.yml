@@ -1,0 +1,45 @@
+﻿version: '3.9'
+
+services:
+  stakeholders:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: final
+    container_name: stakeholders-service
+    restart: on-failure
+    ports:
+    - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=database;Port=5432;Database=stakeholders_db;Username=postgres;Password=root
+      Jwt__Key: ovo-je-moj-jako-dugacak-tajni-kljuc-123456789
+      Jwt__Issuer: stakeholders_service
+      Jwt__Audience: stakeholders_service_users
+    depends_on:
+      - database
+    networks:
+      - stakeholders-network
+
+  database:
+    image: postgres:13
+    container_name: stakeholders-db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: stakeholders_db
+    volumes:
+      - stakeholders-db-data:/var/lib/postgresql/data
+    networks:
+      - stakeholders-network
+
+volumes:
+  stakeholders-db-data:
+
+networks:
+  stakeholders-network:
+    name: stakeholders-network
+    driver: bridge
