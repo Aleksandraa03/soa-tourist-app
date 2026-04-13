@@ -47,8 +47,17 @@ export class LoginComponent {
 
         this.successMessage = 'Login successful!';
 
-        this.router.navigate(['/admin/users']);
+        const role = res.token.role;
+
+        setTimeout(() => {
+          if (role === 'Administrator') {
+            this.router.navigate(['/admin/users']);
+          } else {
+            this.router.navigate(['/profile']);
+          }
+        }, 700);
       },
+
       error: (err) => {
         console.error('Login failed', err);
         this.errorMessage = err.error?.message || 'Login failed.';

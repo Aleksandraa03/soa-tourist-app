@@ -2,10 +2,12 @@ import { Routes } from '@angular/router';
 import { RegisterComponent } from './pages/register/register';
 import { LoginComponent } from './pages/login/login';
 import { AdminUsersComponent } from './pages/admin-users/admin-users';
+import { ProfileComponent } from './pages/profile/profile';
 
 export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'login', component: LoginComponent },
   { path: 'admin/users', component: AdminUsersComponent },
-  { path: '', redirectTo: 'login', pathMatch: 'full' }
+  { path: 'profile', component: ProfileComponent },
+  { path: '', redirectTo: 'register', pathMatch: 'full' }
 ];

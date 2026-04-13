@@ -21,6 +21,7 @@ func (repo *BlogRepository) CreateBlog(blog *model.Blog) error {
 	return nil
 }
 
+
 func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog
 
@@ -34,3 +35,5 @@ func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 
 	return &blog, nil
 }
+
+
