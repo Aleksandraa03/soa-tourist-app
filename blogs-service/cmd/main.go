@@ -5,16 +5,35 @@ import (
 	"api_service/internal/model"
 	"api_service/internal/repo"
 	"api_service/internal/service"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	"github.com/gorilla/mux"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
+func getEnv(key, fallback string) string {
+	val := os.Getenv(key)
+	if val == "" {
+		return fallback
+	}
+	return val
+}
+
 func initDB() *gorm.DB {
-	connectionStr := "host=localhost user=postgres password=root dbname=blogs_db port=5432 sslmode=disable TimeZone=Europe/Belgrade"
+	host := getEnv("DB_HOST", "postgres")
+	user := getEnv("DB_USER", "postgres")
+	password := getEnv("DB_PASSWORD", "root")
+	dbname := getEnv("DB_NAME", "blogs_db")
+	port := getEnv("DB_PORT", "5432")
+
+	connectionStr := fmt.Sprintf(
+		"host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
+		host, user, password, dbname, port,
+	)
 
 	database, err := gorm.Open(postgres.Open(connectionStr), &gorm.Config{})
 	if err != nil {
@@ -45,7 +64,8 @@ func startServer(handler *handler.BlogHandler, commentHandler *handler.CommentHa
 	router.PathPrefix("/").Handler(http.FileServer(http.Dir("./static")))
 
 	println("Blog Server starting")
-	log.Fatal(http.ListenAndServe(":8080", router))
+	port := getEnv("APP_PORT", "8080")
+	log.Fatal(http.ListenAndServe(":"+port, router))
 }
 
 func main() {
