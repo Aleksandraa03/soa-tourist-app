@@ -1,0 +1,18 @@
+﻿version: '3.9'
+
+services:
+  stakeholders-migration:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: execute-migration
+    container_name: stakeholders-migration
+    environment:
+      ConnectionStrings__DefaultConnection: Host=database;Port=5432;Database=stakeholders_db;Username=postgres;Password=root
+    networks:
+      - stakeholders-network
+
+networks:
+  stakeholders-network:
+    name: stakeholders-network
+    external: true
