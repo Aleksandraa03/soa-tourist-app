@@ -7,7 +7,7 @@ import { User } from '../models/user.model';
   providedIn: 'root'
 })
 export class AdminService {
-  private apiUrl = 'https://localhost:7011/api/users';
+  private apiUrl = 'http://localhost:5258/api/users';
 
   constructor(private http: HttpClient) {}
 
@@ -24,8 +24,11 @@ export class AdminService {
   return this.http.get<User[]>(`${this.apiUrl}?t=${Date.now()}`, { headers });
     }
 
-  blockUser(id: number): Observable<any> {
+  blockUser(id: number): Observable<string> {
     const headers = this.getAuthHeaders();
-    return this.http.put(`${this.apiUrl}/block/${id}`, {}, { headers });
+    return this.http.put(`${this.apiUrl}/block/${id}`, {}, {
+      headers,
+      responseType: 'text'
+    });
   }
 }
