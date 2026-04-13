@@ -14,7 +14,7 @@ func (service *BlogService) CreateComment(comment *model.Comment) error {
 		return errors.New("comment text is required")
 	}
 
-	_, err := service.BlogRepository.GetBlogByID(comment.BlogID)
+	_, err := service.BlogRepository.GetByID(comment.BlogID)
 	if err != nil {
 		return errors.New("blog not found")
 	}

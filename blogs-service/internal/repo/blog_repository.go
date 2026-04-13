@@ -21,7 +21,7 @@ func (repo *BlogRepository) CreateBlog(blog *model.Blog) error {
 	return nil
 }
 
-func (repo *BlogRepository) GetBlogByID(blogID uuid.UUID) (*model.Blog, error) {
+func (repo *BlogRepository) GetByID(blogID uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog
 	dbResult := repo.DatabaseConnection.First(&blog, "id = ?", blogID)
 	if dbResult.Error != nil {
