@@ -35,7 +35,9 @@ func (handler *CommentHandler) CreateComment(writer http.ResponseWriter, req *ht
 	err = handler.BlogService.CreateComment(&comment)
 	if err != nil {
 		println("Error while creating comment")
-		writer.WriteHeader(http.StatusExpectationFailed)
+		writer.Header().Set("Content-Type", "application/json")
+		writer.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(writer).Encode(map[string]string{"error": err.Error()})
 		return
 	}
 
