@@ -23,7 +23,8 @@ func initDB() *gorm.DB {
 		return nil
 	}
 
-	err = database.AutoMigrate(&model.Blog{}, &model.BlogImage{}, &model.Comment{})
+
+	err = database.AutoMigrate(&model.Blog{}, &model.BlogImage{}, &model.BlogLike{}, &model.Comment{})
 	if err != nil {
 		println("Error while migrating database")
 		println(err.Error())
@@ -37,6 +38,7 @@ func startServer(handler *handler.BlogHandler, commentHandler *handler.CommentHa
 	router := mux.NewRouter().StrictSlash(true)
 
 	router.HandleFunc("/blogs", handler.Create).Methods("POST")
+	router.HandleFunc("/blogs/like", handler.ToggleLike).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.CreateComment).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.GetComments).Methods("GET")
 
@@ -52,10 +54,13 @@ func main() {
 		println("FAILED TO CONNECT TO DB")
 		return
 	}
+	blogLikeRepo := &repo.BlogLikeRepository{DatabaseConnection: database}
+	blogLikeService := &service.BlogLikeService{BlogLikeRepository: blogLikeRepo}
 
 	blogRepo := &repo.BlogRepository{DatabaseConnection: database}
 	blogService := &service.BlogService{BlogRepository: blogRepo}
-	blogHandler := &handler.BlogHandler{BlogService: blogService}
+
+	blogHandler := &handler.BlogHandler{BlogService: blogService, BlogLikeService: blogLikeService}
 	commentHandler := &handler.CommentHandler{BlogService: blogService}
 
 	startServer(blogHandler, commentHandler)

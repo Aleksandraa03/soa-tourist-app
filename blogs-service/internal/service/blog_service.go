@@ -5,6 +5,8 @@ import (
 	"api_service/internal/repo"
 	"errors"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
 type BlogService struct {
@@ -21,4 +23,8 @@ func (service *BlogService) CreateBlog(blog *model.Blog) error {
 	}
 
 	return service.BlogRepository.CreateBlog(blog)
+}
+
+func (service *BlogService) GetByID(id uuid.UUID) (*model.Blog, error) {
+	return service.BlogRepository.GetByID(id)
 }

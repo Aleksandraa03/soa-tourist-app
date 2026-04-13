@@ -21,12 +21,19 @@ func (repo *BlogRepository) CreateBlog(blog *model.Blog) error {
 	return nil
 }
 
-func (repo *BlogRepository) GetByID(blogID uuid.UUID) (*model.Blog, error) {
+
+func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog
-	dbResult := repo.DatabaseConnection.First(&blog, "id = ?", blogID)
-	if dbResult.Error != nil {
-		return nil, dbResult.Error
+
+	result := repo.DatabaseConnection.
+		Preload("Images").
+		First(&blog, "id = ?", id)
+
+	if result.Error != nil {
+		return nil, result.Error
 	}
 
 	return &blog, nil
 }
+
+
