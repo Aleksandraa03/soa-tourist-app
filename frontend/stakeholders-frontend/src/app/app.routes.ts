@@ -9,5 +9,5 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'admin/users', component: AdminUsersComponent },
   { path: 'profile', component: ProfileComponent },
-  { path: '', redirectTo: 'login', pathMatch: 'full' }
+  { path: '', redirectTo: 'register', pathMatch: 'full' }
 ];
