@@ -1,4 +1,7 @@
 package com.soa.tourservice.model;
 
-public class TourStatus {
+public enum TourStatus {
+    DRAFT,
+    PUBLISHED,
+    ARCHIVED
 }

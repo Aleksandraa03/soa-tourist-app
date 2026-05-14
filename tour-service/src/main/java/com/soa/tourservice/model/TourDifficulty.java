@@ -1,4 +1,7 @@
 package com.soa.tourservice.model;
 
-public class TourDifficulty {
+public enum TourDifficulty {
+    EASY,
+    MEDIUM,
+    HARD
 }
