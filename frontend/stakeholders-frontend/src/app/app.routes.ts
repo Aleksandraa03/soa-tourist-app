@@ -4,6 +4,8 @@ import { LoginComponent } from './pages/login/login';
 import { AdminUsersComponent } from './pages/admin-users/admin-users';
 import { ProfileComponent } from './pages/profile/profile';
 import { TourCreateComponent } from './pages/tour-create/tour-create';
+import { KeyPointCreateComponent } from './pages/key-point-create/key-point-create';
+
 
 export const routes: Routes = [
   { path: 'register', component: RegisterComponent },
@@ -11,6 +13,7 @@ export const routes: Routes = [
   { path: 'admin/users', component: AdminUsersComponent },
   { path: 'profile', component: ProfileComponent },
   { path: '', redirectTo: 'register', pathMatch: 'full' },
-  { path: 'tours', component: TourCreateComponent }
+  { path: 'tours', component: TourCreateComponent },
+  {path: 'tours/:tourId/key-points/create',component: KeyPointCreateComponent}
 
 ];
