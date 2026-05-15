@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/tours")
+@CrossOrigin(origins = "http://localhost:4200")
 public class TourController {
 
     private final TourService tourService;
