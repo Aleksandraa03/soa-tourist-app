@@ -181,3 +181,23 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.tours-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tours-btn:hover {
+  background-color: #1d4ed8;
+}
