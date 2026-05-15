@@ -1,0 +1,49 @@
+<div class="page">
+  <h2>Create key point</h2>
+
+  <p class="subtitle">
+    Select location on the map and enter key point details.
+  </p>
+
+  <p class="success" *ngIf="message">{{ message }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div class="content">
+    <div id="map"></div>
+
+    <form class="form-card" (ngSubmit)="saveKeyPoint()">
+      <p class="tour-info">
+        Adding key point for selected tour.
+      </p>
+
+      <label>Name</label>
+      <input
+        type="text"
+        name="name"
+        [(ngModel)]="keyPoint.name"
+        placeholder="Enter key point name"
+      />
+
+      <label>Description</label>
+      <textarea
+        name="description"
+        [(ngModel)]="keyPoint.description"
+        placeholder="Enter description">
+      </textarea>
+
+      <label>Image URL</label>
+      <input
+        type="file"
+        accept="image/*"
+        (change)="onKeyPointImageSelected($event)"
+      />
+
+      <div class="coordinates">
+        <p><strong>Latitude:</strong> {{ keyPoint.latitude ?? 'Not selected' }}</p>
+        <p><strong>Longitude:</strong> {{ keyPoint.longitude ?? 'Not selected' }}</p>
+      </div>
+
+      <button type="submit">Save key point</button>
+    </form>
+  </div>
+</div>
