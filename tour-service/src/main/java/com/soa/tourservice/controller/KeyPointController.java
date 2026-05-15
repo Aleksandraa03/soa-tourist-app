@@ -27,4 +27,14 @@ public class KeyPointController {
     public List<KeyPoint> getByTourId(@PathVariable String tourId) {
         return keyPointService.getByTourId(tourId);
     }
+
+    @PutMapping("/{id}")
+    public KeyPoint update(@PathVariable String id, @RequestBody CreateKeyPointRequest request) {
+        return keyPointService.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable String id) {
+        keyPointService.delete(id);
+    }
 }

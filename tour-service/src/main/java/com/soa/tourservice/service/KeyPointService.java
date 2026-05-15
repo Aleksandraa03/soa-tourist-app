@@ -23,13 +23,37 @@ public class KeyPointService {
                 request.getDescription(),
                 request.getImageUrl(),
                 request.getLatitude(),
-                request.getLongitude()
+                request.getLongitude(),
+                request.getOrder()
         );
 
         return keyPointRepository.save(keyPoint);
     }
 
     public List<KeyPoint> getByTourId(String tourId) {
-        return keyPointRepository.findByTourId(tourId);
+        return keyPointRepository.findByTourIdOrderByOrderAsc(tourId);
+    }
+
+    public KeyPoint update(String id, CreateKeyPointRequest request) {
+        KeyPoint keyPoint = keyPointRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Key point not found"));
+
+        keyPoint.setTourId(request.getTourId());
+        keyPoint.setName(request.getName());
+        keyPoint.setDescription(request.getDescription());
+        keyPoint.setImageUrl(request.getImageUrl());
+        keyPoint.setLatitude(request.getLatitude());
+        keyPoint.setLongitude(request.getLongitude());
+        keyPoint.setOrder(request.getOrder());
+
+        return keyPointRepository.save(keyPoint);
+    }
+
+    public void delete(String id) {
+        if (!keyPointRepository.existsById(id)) {
+            throw new RuntimeException("Key point not found");
+        }
+
+        keyPointRepository.deleteById(id);
     }
 }
