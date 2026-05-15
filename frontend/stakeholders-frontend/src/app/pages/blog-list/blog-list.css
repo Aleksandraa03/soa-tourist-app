@@ -1,0 +1,82 @@
+.page-shell {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 0 20px 40px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e7e7ea;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(14, 24, 44, 0.08);
+  padding: 28px 30px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: #6a7280;
+  margin: 0 0 10px;
+}
+
+.card h1 {
+  margin: 0;
+  color: #111827;
+}
+
+.subtext {
+  margin: 10px 0 0;
+  color: #4b5563;
+  line-height: 1.7;
+}
+
+.muted {
+  margin-top: 18px;
+  color: #6b7280;
+}
+
+.error {
+  margin-top: 18px;
+  color: #b42318;
+}
+
+.blog-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.blog-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #f8fafc;
+  text-decoration: none;
+  color: inherit;
+}
+
+.blog-card:hover {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+.blog-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #111827;
+}
+
+.blog-meta {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.92rem;
+}
+
+.blog-description {
+  margin: 0;
+  color: #374151;
+  line-height: 1.6;
+}

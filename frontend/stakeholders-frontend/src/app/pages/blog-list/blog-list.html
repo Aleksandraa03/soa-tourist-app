@@ -1,0 +1,20 @@
+<div class="page-shell">
+  <section class="card">
+    <p class="eyebrow">Blogs</p>
+    <h1>Blog list</h1>
+    <p class="subtext">Open a blog to see comments and add a new one.</p>
+
+    <p class="muted" *ngIf="loading">Loading blogs...</p>
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="blog-grid" *ngIf="!loading">
+      <a class="blog-card" *ngFor="let blog of blogs" [routerLink]="['/blogs', blog.id]" [state]="{ blog: blog }">
+        <h2>{{ blog.title }}</h2>
+        <p class="blog-meta">Created: {{ formatDate(blog.createdAt) }}</p>
+        <p class="blog-description">{{ blog.description }}</p>
+      </a>
+
+      <p class="muted" *ngIf="blogs.length === 0">No blogs yet.</p>
+    </div>
+  </section>
+</div>
