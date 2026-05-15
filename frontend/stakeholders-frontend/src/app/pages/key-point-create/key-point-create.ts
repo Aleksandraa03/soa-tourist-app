@@ -92,7 +92,15 @@ export class KeyPointCreateComponent implements AfterViewInit {
 
     this.keyPointService.getKeyPointsByTourId(this.keyPoint.tourId).subscribe({
       next: (data) => {
-        this.keyPoints = data.sort((a, b) => a.order - b.order);
+        this.keyPoints = data
+          .sort((a, b) => a.order - b.order)
+          .map((point, index) => ({
+            ...point,
+            order: index + 1
+          }));
+
+        this.keyPoint.order = this.keyPoints.length + 1;
+
         this.drawKeyPointsOnMap();
         this.cdr.detectChanges();
       },
@@ -176,11 +184,7 @@ export class KeyPointCreateComponent implements AfterViewInit {
     }
 
     if (!this.editingKeyPointId) {
-      const maxOrder = this.keyPoints.length > 0
-      ? Math.max(...this.keyPoints.map(k => k.order))
-      : 0;
-
-      this.keyPoint.order = maxOrder + 1;
+      this.keyPoint.order = this.keyPoints.length + 1;
     }
 
     if (this.editingKeyPointId) {
