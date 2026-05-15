@@ -78,6 +78,10 @@ export class ProfileComponent implements OnInit {
     const userId = this.getUserIdFromToken();
     console.log('Resolved userId:', userId);
 
+    if (userId) {
+      localStorage.setItem('userId', userId.toString());
+    }
+    
     if (!userId) {
       this.errorMessage = 'User is not logged in.';
       this.loading = false;
