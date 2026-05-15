@@ -66,3 +66,14 @@ button {
   padding: 18px;
   margin-top: 14px;
 }
+
+
+.secondary-button {
+  margin-top: 10px;
+  background-color: #2563eb;
+  color: white;
+}
+
+.secondary-button:hover {
+  background-color: #1d4ed8;
+}

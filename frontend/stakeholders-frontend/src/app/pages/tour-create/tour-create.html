@@ -44,6 +44,10 @@
       <p><b>Status:</b> {{ tour.status }}</p>
       <p><b>Price:</b> {{ tour.price }}</p>
       <p><b>Tags:</b> {{ tour.tags.join(', ') }}</p>
+
+      <button type="button" class="secondary-button" (click)="addKeyPoint(tour.id)">
+        Add key point
+      </button>
     </div>
   </section>
 </div>

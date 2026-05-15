@@ -5,6 +5,7 @@ import { TourService } from '../../services/tour.service';
 import { Tour } from '../../models/tour.model';
 import { CreateTourRequest } from '../../models/create-tour-request.model';
 import { ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-tour-create',
@@ -26,7 +27,8 @@ export class TourCreateComponent implements OnInit {
 
   constructor(
   private tourService: TourService,
-  private cdr: ChangeDetectorRef
+  private cdr: ChangeDetectorRef,
+  private router: Router
 ) {}
 
   ngOnInit(): void {
@@ -91,5 +93,14 @@ export class TourCreateComponent implements OnInit {
       this.cdr.detectChanges();
     }
   });
+}
+
+  addKeyPoint(tourId: string | undefined): void {
+  if (!tourId) {
+    this.error = 'Tour ID is missing.';
+    return;
+  }
+
+  this.router.navigate(['/tours', tourId, 'key-points', 'create']);
 }
 }
