@@ -18,4 +18,12 @@ export class KeyPointService {
   getKeyPointsByTourId(tourId: string): Observable<KeyPoint[]> {
     return this.http.get<KeyPoint[]>(`${this.apiUrl}/tour/${tourId}`);
   }
+
+  updateKeyPoint(id: string, keyPoint: KeyPoint): Observable<KeyPoint> {
+    return this.http.put<KeyPoint>(`${this.apiUrl}/${id}`, keyPoint);
+  }
+
+  deleteKeyPoint(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

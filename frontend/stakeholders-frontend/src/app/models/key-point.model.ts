@@ -6,4 +6,5 @@ export interface KeyPoint {
   imageUrl: string;
   latitude: number | null;
   longitude: number | null;
+  order: number;
 }
