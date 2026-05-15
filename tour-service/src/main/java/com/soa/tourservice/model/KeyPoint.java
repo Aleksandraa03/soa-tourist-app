@@ -15,17 +15,19 @@ public class KeyPoint {
     private String imageUrl;
     private double latitude;
     private double longitude;
+    private int order;
 
     public KeyPoint() {
     }
 
-    public KeyPoint(String tourId, String name, String description, String imageUrl, double latitude, double longitude) {
+    public KeyPoint(String tourId, String name, String description, String imageUrl, double latitude, double longitude, int order) {
         this.tourId = tourId;
         this.name = name;
         this.description = description;
         this.imageUrl = imageUrl;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.order = order;
     }
 
     public String getId() {
@@ -79,4 +81,8 @@ public class KeyPoint {
     public void setLongitude(double longitude) {
         this.longitude = longitude;
     }
+
+    public int getOrder() { return order; }
+
+    public void setOrder(int order) { this.order = order; }
 }

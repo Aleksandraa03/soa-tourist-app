@@ -13,8 +13,10 @@
 
     <form class="form-card" (ngSubmit)="saveKeyPoint()">
       <p class="tour-info">
-        Adding key point for selected tour.
+        Managing key points for selected tour.
       </p>
+
+      <h3>{{ editingKeyPointId ? 'Edit key point' : 'Create key point' }}</h3>
 
       <label>Name</label>
       <input
@@ -41,9 +43,55 @@
       <div class="coordinates">
         <p><strong>Latitude:</strong> {{ keyPoint.latitude ?? 'Not selected' }}</p>
         <p><strong>Longitude:</strong> {{ keyPoint.longitude ?? 'Not selected' }}</p>
+        <p><strong>Order:</strong> {{ keyPoint.order }}</p>
       </div>
 
-      <button type="submit">Save key point</button>
+      <button type="submit">
+        {{ editingKeyPointId ? 'Save changes' : 'Save key point' }}
+      </button>
+
+      <button
+        type="button"
+        class="cancel-button"
+        *ngIf="editingKeyPointId"
+        (click)="cancelEdit()">
+        Cancel editing
+      </button>
     </form>
   </div>
+
+  <section class="list-card">
+    <h3>Key points</h3>
+
+    <p class="empty-message" *ngIf="keyPoints.length === 0">
+      There are no key points for this tour yet.
+    </p>
+
+    <div class="key-point-item" *ngFor="let point of keyPoints">
+      <div>
+        <h4>{{ point.order }}. {{ point.name }}</h4>
+        <p>{{ point.description }}</p>
+        <img
+          *ngIf="point.imageUrl"
+          [src]="point.imageUrl"
+          class="preview-image"
+          alt="Key point image"
+        />
+        <small>
+          Latitude: {{ point.latitude }} |
+          Longitude: {{ point.longitude }}
+        </small>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="edit-button" (click)="startEdit(point)">
+          Edit
+        </button>
+
+        <button type="button" class="delete-button" (click)="deleteKeyPoint(point)">
+          Delete
+        </button>
+      </div>
+    </div>
+  </section>
 </div>
