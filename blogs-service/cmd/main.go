@@ -56,16 +56,33 @@ func initDB() *gorm.DB {
 func startServer(handler *handler.BlogHandler, commentHandler *handler.CommentHandler) {
 	router := mux.NewRouter().StrictSlash(true)
 
+	router.HandleFunc("/blogs", handler.GetAll).Methods("GET")
 	router.HandleFunc("/blogs", handler.Create).Methods("POST")
 	router.HandleFunc("/blogs/like", handler.ToggleLike).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.CreateComment).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.GetComments).Methods("GET")
+	router.Use(corsMiddleware)
 
 	router.PathPrefix("/").Handler(http.FileServer(http.Dir("./static")))
 
 	println("Blog Server starting")
 	port := getEnv("APP_PORT", "8080")
 	log.Fatal(http.ListenAndServe(":"+port, router))
+}
+
+func corsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:4200")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
 
 func main() {
