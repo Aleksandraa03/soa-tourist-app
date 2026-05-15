@@ -36,6 +36,19 @@ func (handler *BlogHandler) Create(writer http.ResponseWriter, req *http.Request
 	json.NewEncoder(writer).Encode(blog)
 }
 
+func (handler *BlogHandler) GetAll(writer http.ResponseWriter, req *http.Request) {
+	blogs, err := handler.BlogService.GetAllBlogs()
+	if err != nil {
+		println("Error while getting blogs")
+		writer.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	writer.Header().Set("Content-Type", "application/json")
+	writer.WriteHeader(http.StatusOK)
+	json.NewEncoder(writer).Encode(blogs)
+}
+
 func (handler *BlogHandler) ToggleLike(writer http.ResponseWriter, req *http.Request) {
 	var like model.BlogLike
 

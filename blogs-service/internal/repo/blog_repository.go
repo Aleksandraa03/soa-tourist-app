@@ -21,6 +21,21 @@ func (repo *BlogRepository) CreateBlog(blog *model.Blog) error {
 	return nil
 }
 
+func (repo *BlogRepository) GetAllBlogs() ([]model.Blog, error) {
+	var blogs []model.Blog
+
+	result := repo.DatabaseConnection.
+		Preload("Images").
+		Order("created_at desc").
+		Find(&blogs)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return blogs, nil
+}
+
 
 func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog

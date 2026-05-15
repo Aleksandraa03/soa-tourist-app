@@ -25,6 +25,10 @@ func (service *BlogService) CreateBlog(blog *model.Blog) error {
 	return service.BlogRepository.CreateBlog(blog)
 }
 
+func (service *BlogService) GetAllBlogs() ([]model.Blog, error) {
+	return service.BlogRepository.GetAllBlogs()
+}
+
 func (service *BlogService) GetByID(id uuid.UUID) (*model.Blog, error) {
 	return service.BlogRepository.GetByID(id)
 }
