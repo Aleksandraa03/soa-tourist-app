@@ -1,0 +1,79 @@
+.app-shell {
+	min-height: 100vh;
+	background:
+		radial-gradient(circle at top left, rgba(59, 130, 246, 0.14), transparent 26%),
+		radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 24%),
+		#f3f6fb;
+}
+
+.topbar {
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 22px 20px 8px;
+	display: flex;
+	justify-content: space-between;
+	gap: 20px;
+	align-items: end;
+}
+
+.brand-label {
+	margin: 0 0 6px;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	font-size: 0.76rem;
+	color: #6b7280;
+}
+
+.topbar h1 {
+	margin: 0;
+	font-size: 1.4rem;
+	color: #111827;
+}
+
+.nav-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.nav-links a {
+	text-decoration: none;
+	color: #374151;
+	background: rgba(255, 255, 255, 0.75);
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	border-radius: 999px;
+	padding: 10px 14px;
+	font-weight: 600;
+}
+
+.nav-links a.active-link {
+	color: #111827;
+	background: #ffffff;
+	border-color: #cbd5e1;
+}
+
+.nav-button {
+	border: 1px solid rgba(148, 163, 184, 0.3);
+	border-radius: 999px;
+	padding: 10px 14px;
+	background: #ffffff;
+	color: #374151;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.nav-button:hover {
+	border-color: #94a3b8;
+}
+
+.app-content {
+	padding-bottom: 24px;
+}
+
+@media (max-width: 760px) {
+	.topbar {
+		flex-direction: column;
+		align-items: start;
+	}
+}

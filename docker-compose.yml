@@ -98,6 +98,32 @@ services:
     restart: always
     networks:
       - soa-network
+    
+  tour-service:
+    build:
+      context: ./tour-service
+      dockerfile: Dockerfile
+    container_name: tour-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_APPLICATION_JSON: '{"spring":{"data":{"mongodb":{"uri":"mongodb://tour-mongo:27017/tour_db"}}}}'
+    depends_on:
+      - tour-mongo
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  tour-mongo:
+      image: mongo:7
+      container_name: tour-mongo
+      ports:
+        - "27017:27017"
+      volumes:
+        - tour-mongo-data:/data/db
+      restart: unless-stopped
+      networks:
+        - soa-network
 
 networks:
   soa-network:
@@ -106,3 +132,4 @@ networks:
 volumes:
   blogs-db-data:
   stakeholders-db-data:
+  tour-mongo-data:

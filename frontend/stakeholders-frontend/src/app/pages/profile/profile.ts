@@ -3,11 +3,12 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProfileService } from '../../services/profile.service';
 import { Profile } from '../../models/profile.model';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './profile.html',
   styleUrl: './profile.css'
 })
@@ -78,6 +79,10 @@ export class ProfileComponent implements OnInit {
     const userId = this.getUserIdFromToken();
     console.log('Resolved userId:', userId);
 
+    if (userId) {
+      localStorage.setItem('userId', userId.toString());
+    }
+    
     if (!userId) {
       this.errorMessage = 'User is not logged in.';
       this.loading = false;

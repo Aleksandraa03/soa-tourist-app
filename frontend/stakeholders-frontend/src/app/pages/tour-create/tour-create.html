@@ -1,0 +1,53 @@
+<div class="page">
+  <section class="card">
+    <h1>Create Tour</h1>
+
+    <form (ngSubmit)="createTour()">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" name="name" [(ngModel)]="name" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" [(ngModel)]="description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Difficulty</label>
+        <select name="difficulty" [(ngModel)]="difficulty">
+          <option value="EASY">Easy</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HARD">Hard</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tags</label>
+        <input type="text" name="tags" [(ngModel)]="tagsText" placeholder="culture, walk, city" />
+      </div>
+
+      <button type="submit">Create Tour</button>
+    </form>
+
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <p class="error" *ngIf="error">{{ error }}</p>
+  </section>
+
+  <section class="card">
+    <h2>My Tours</h2>
+
+    <div class="tour" *ngFor="let tour of tours">
+      <h3>{{ tour.name }}</h3>
+      <p>{{ tour.description }}</p>
+      <p><b>Difficulty:</b> {{ tour.difficulty }}</p>
+      <p><b>Status:</b> {{ tour.status }}</p>
+      <p><b>Price:</b> {{ tour.price }}</p>
+      <p><b>Tags:</b> {{ tour.tags.join(', ') }}</p>
+
+      <button type="button" class="secondary-button" (click)="addKeyPoint(tour.id)">
+        Add key point
+      </button>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,166 @@
+.page-shell {
+  max-width: 1180px;
+  margin: 32px auto;
+  padding: 0 20px 40px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e7e7ea;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(14, 24, 44, 0.08);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 30px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: #6a7280;
+  margin: 0 0 10px;
+}
+
+.hero h1,
+.comments-card h2,
+.form-card h2,
+.comment-card h3 {
+  margin: 0;
+}
+
+.subtext,
+.muted,
+.comment-card p,
+.timestamps {
+  color: #4b5563;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  gap: 20px;
+}
+
+.comments-card,
+.form-card {
+  padding: 24px;
+}
+
+.comment-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.comment-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 18px;
+  background: #f8fafc;
+}
+
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: start;
+}
+
+.timestamps {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+  font-size: 0.92rem;
+}
+
+.comment-text {
+  margin: 14px 0 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #111827;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: #4b5563;
+}
+
+.pager-button {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: #ffffff;
+  color: #1f2937;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pager-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+label {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+textarea {
+  width: 100%;
+  min-height: 140px;
+  border: 1px solid #d8dde6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+button {
+  justify-self: start;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: #111827;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.success {
+  color: #0f766e;
+  margin: 12px 0 0;
+}
+
+.error {
+  color: #b42318;
+  margin: 0;
+}
+
+@media (max-width: 920px) {
+  .hero,
+  .content-grid {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .timestamps {
+    text-align: left;
+  }
+}
