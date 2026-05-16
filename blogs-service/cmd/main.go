@@ -42,7 +42,6 @@ func initDB() *gorm.DB {
 		return nil
 	}
 
-
 	err = database.AutoMigrate(&model.Blog{}, &model.BlogImage{}, &model.BlogLike{}, &model.Comment{})
 	if err != nil {
 		println("Error while migrating database")
