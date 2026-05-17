@@ -40,8 +40,16 @@ func main() {
 		"/api",
 	)
 
+	toursProxy := newReverseProxy(
+		"http://tour-service:8083",
+		"",
+	)
+
 	mux.Handle("/api/blogs", blogsProxy)
 	mux.Handle("/api/blogs/", blogsProxy)
+
+	mux.Handle("/api/tours", toursProxy)
+	mux.Handle("/api/tours/", toursProxy)
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
