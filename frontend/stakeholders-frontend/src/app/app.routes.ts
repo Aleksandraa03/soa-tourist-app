@@ -8,6 +8,9 @@ import { KeyPointCreateComponent } from './pages/key-point-create/key-point-crea
 import { BlogListComponent } from './pages/blog-list/blog-list';
 import { BlogDetailComponent } from './pages/blog-detail/blog-detail';
 import { PositionSimulatorComponent } from './pages/position-simulator/position-simulator';
+import { TourListComponent } from './pages/tour-list/tour-list';
+import { TourDetailComponent } from './pages/tour-detail/tour-detail';
+
 
 
 export const routes: Routes = [
@@ -16,6 +19,8 @@ export const routes: Routes = [
   { path: 'admin/users', component: AdminUsersComponent },
   { path: 'profile', component: ProfileComponent },
   { path: '', redirectTo: 'register', pathMatch: 'full' },
+  { path: 'tours-list', component: TourListComponent },
+  { path: 'tours/:tourId', component: TourDetailComponent },
   { path: 'tours', component: TourCreateComponent },
   { path: 'blogs', component: BlogListComponent },
   { path: 'blogs/:blogId', component: BlogDetailComponent },
