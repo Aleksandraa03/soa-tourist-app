@@ -1,0 +1,85 @@
+<div class="page-shell">
+  <section class="card users-card">
+    <div class="hero-card">
+      <p class="eyebrow">Users</p>
+      <div class="hero-head">
+        <div>
+          <h1>Suggested people to follow</h1>
+          <p class="subtext">Discover people from your network and follow them with one click.</p>
+        </div>
+
+        <div class="hero-stats" *ngIf="!loading">
+          <div class="stat-chip">
+            <span class="stat-value">{{ following.length }}</span>
+            <span class="stat-label">Following</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value">{{ recommendations.length }}</span>
+            <span class="stat-label">Suggestions</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="muted status-line" *ngIf="loading">Loading people and recommendations...</p>
+    <p class="error status-line" *ngIf="error">{{ error }}</p>
+
+    <div class="content-grid" *ngIf="!loading">
+      <main class="content-main">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recommended for you</h2>
+              <p class="muted">People followed by your followings. Start here when you want to expand your network.</p>
+            </div>
+          </div>
+
+          <p class="muted empty-state" *ngIf="recommendations.length === 0">No recommendations available yet. Follow a few people to get personalized suggestions.</p>
+
+          <div class="cards-grid" *ngIf="recommendations.length">
+            <article class="rec-card" *ngFor="let u of recommendations">
+              <div class="rec-top">
+                <div class="avatar large avatar-accent" [title]="getDisplayName(u.user)">{{ getInitial(u.user) }}</div>
+                <div class="rec-meta">
+                  <strong class="display-name">{{ getDisplayName(u.user) }}</strong>
+                  <div class="muted small">Followed by {{ (u.mutualConnectionIds || []).length }} of your follows</div>
+                </div>
+              </div>
+
+              <div class="rec-actions">
+                <app-follow-button [targetUserId]="u.user?.id || u.id"></app-follow-button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <section class="panel side-panel">
+          <div class="panel-head compact">
+            <h3>People you follow</h3>
+          </div>
+
+          <p class="muted empty-state" *ngIf="following.length === 0">You are not following anyone yet. Use suggestions to discover people.</p>
+
+          <div class="follow-list" *ngIf="following.length > 0">
+            <div class="follow-row" *ngFor="let f of following">
+              <div class="avatar avatar-muted" [title]="getDisplayName(f.user)">{{ getInitial(f.user) }}</div>
+              <div class="follow-info">
+                <div class="name">{{ getDisplayName(f.user) }}</div>
+                <div class="muted small">Followed on {{ f.followedAt | date:'short' }}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel side-panel info-panel">
+          <div class="panel-head compact">
+            <h3>How recommendations work</h3>
+          </div>
+          <p class="muted">We recommend users followed by people you already follow (2nd-degree). If that path doesn't exist, suggestions appear as you follow more people.</p>
+        </section>
+      </aside>
+    </div>
+  </section>
+</div>

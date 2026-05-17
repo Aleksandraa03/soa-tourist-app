@@ -1,0 +1,6 @@
+<div class="follow-button">
+  <button type="button" (click)="toggleFollow()" [disabled]="loading || !targetUserId">
+    {{ loading ? '...' : (isFollowing ? 'Unfollow' : 'Follow') }}
+  </button>
+  <p class="error" *ngIf="error">{{ error }}</p>
+</div>

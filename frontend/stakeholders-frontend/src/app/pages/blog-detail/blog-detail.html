@@ -1,13 +1,27 @@
 <div class="page-shell">
-  <section class="hero card">
+  <section class="hero card" *ngIf="!loadingBlog && blog && !accessDenied; else blogState">
     <div>
       <p class="eyebrow">Blog detail</p>
-      <h1>{{ blog?.title || 'Blog comments' }}</h1>
-      <p class="subtext" *ngIf="blog?.description">{{ blog?.description }}</p>
+      <h1>{{ blog.title }}</h1>
+      <p class="subtext">Author: {{ authorDisplayName || 'Loading author...' }}</p>
+      <p class="subtext">Created {{ formatDate(blog.createdAt) }}</p>
+      <app-follow-button *ngIf="blog.authorId && !isOwner" [targetUserId]="blog.authorId"></app-follow-button>
+      <p class="subtext blog-description" *ngIf="blog.description">{{ blog.description }}</p>
     </div>
   </section>
 
-  <section class="content-grid">
+  <ng-template #blogState>
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">Blog detail</p>
+        <h1>Blog comments</h1>
+        <p class="subtext" *ngIf="loadingBlog">Loading blog...</p>
+        <p class="error" *ngIf="accessDenied">{{ errorMessage }}</p>
+      </div>
+    </section>
+  </ng-template>
+
+  <section class="content-grid" *ngIf="!accessDenied && blog">
     <article class="card comments-card">
       <h2>Comments</h2>
 
@@ -50,7 +64,18 @@
         Signed in as {{ currentAuthorName || 'unknown user' }}
       </p>
 
-      <form (ngSubmit)="submitComment()">
+      <div *ngIf="checkingFollowStatus && !isOwner" class="muted">
+        Checking follow status...
+      </div>
+
+      <div *ngIf="!checkingFollowStatus && !isOwner && !isFollowingAuthor" class="warning-box">
+        <p class="error">
+          <strong>You must follow this author to comment on their blog.</strong>
+        </p>
+        <p class="muted">Click the "Follow" button above to follow this author and unlock commenting.</p>
+      </div>
+
+      <form *ngIf="!checkingFollowStatus && (isOwner || isFollowingAuthor)" (ngSubmit)="submitComment()">
         <label>Comment text</label>
         <textarea
           name="commentText"

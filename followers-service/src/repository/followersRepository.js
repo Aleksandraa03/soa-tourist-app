@@ -1,3 +1,4 @@
+const neo4j = require('neo4j-driver');
 const UserNode = require('../model/userNode');
 const FollowRelationship = require('../model/followRelationship');
 const ProfileRecommendation = require('../model/profileRecommendation');
@@ -191,9 +192,10 @@ class FollowersRepository {
       LIMIT $limit
     `;
 
+    const limitValue = Number(limit) > 0 ? Number(limit) : 10;
     const result = await this._read(async (session) => session.run(query, {
       userId: String(userId),
-      limit: Number(limit) > 0 ? Number(limit) : 10,
+      limit: neo4j.int(limitValue),
     }));
 
     return result.records.map((record) => new ProfileRecommendation({

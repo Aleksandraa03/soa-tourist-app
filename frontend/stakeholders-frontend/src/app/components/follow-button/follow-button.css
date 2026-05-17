@@ -1,0 +1,10 @@
+.follow-button button {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+}
+.follow-button .error {
+  color: #c00;
+  font-size: 12px;
+}

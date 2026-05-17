@@ -153,6 +153,19 @@ button {
   margin: 0;
 }
 
+.warning-box {
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.warning-box p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
 @media (max-width: 920px) {
   .hero,
   .content-grid {

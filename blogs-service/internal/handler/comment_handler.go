@@ -58,10 +58,25 @@ func (handler *CommentHandler) GetComments(writer http.ResponseWriter, req *http
 		return
 	}
 
-	comments, err := handler.BlogService.GetCommentsByBlogID(blogID)
+	viewerIDValue := req.URL.Query().Get("userId")
+	if viewerIDValue == "" {
+		writer.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(writer).Encode(map[string]string{"error": "userId query parameter is required"})
+		return
+	}
+
+	comments, err := handler.BlogService.GetCommentsByBlogID(viewerIDValue, blogID)
 	if err != nil {
 		println("Error while getting comments")
-		writer.WriteHeader(http.StatusInternalServerError)
+		writer.Header().Set("Content-Type", "application/json")
+		statusCode := http.StatusInternalServerError
+		if err.Error() == "blog not found" {
+			statusCode = http.StatusNotFound
+		} else if err.Error() == "user can read only blogs of followed users" {
+			statusCode = http.StatusForbidden
+		}
+		writer.WriteHeader(statusCode)
+		json.NewEncoder(writer).Encode(map[string]string{"error": err.Error()})
 		return
 	}
 

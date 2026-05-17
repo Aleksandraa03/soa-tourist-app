@@ -36,7 +36,7 @@ func (repo *BlogRepository) GetAllBlogs() ([]model.Blog, error) {
 	return blogs, nil
 }
 
-func (repo *BlogRepository) GetBlogsByAuthorIDs(authorIDs []uuid.UUID) ([]model.Blog, error) {
+func (repo *BlogRepository) GetBlogsByAuthorIDs(authorIDs []string) ([]model.Blog, error) {
 	var blogs []model.Blog
 
 	if len(authorIDs) == 0 {

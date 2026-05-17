@@ -19,7 +19,7 @@ type BlogService struct {
 }
 
 func (service *BlogService) CreateBlog(blog *model.Blog) error {
-	if blog.AuthorID == uuid.Nil {
+	if strings.TrimSpace(blog.AuthorID) == "" {
 		return errors.New("author id is required")
 	}
 
@@ -34,8 +34,8 @@ func (service *BlogService) CreateBlog(blog *model.Blog) error {
 	return service.BlogRepository.CreateBlog(blog)
 }
 
-func (service *BlogService) GetAllBlogs(viewerID uuid.UUID) ([]model.Blog, error) {
-	if viewerID == uuid.Nil {
+func (service *BlogService) GetAllBlogs(viewerID string) ([]model.Blog, error) {
+	if strings.TrimSpace(viewerID) == "" {
 		return nil, errors.New("viewer id is required")
 	}
 
@@ -51,9 +51,13 @@ func (service *BlogService) GetByID(id uuid.UUID) (*model.Blog, error) {
 	return service.BlogRepository.GetByID(id)
 }
 
-func (service *BlogService) CanViewBlog(viewerID uuid.UUID, blog *model.Blog) bool {
-	if viewerID == uuid.Nil || blog == nil || blog.AuthorID == uuid.Nil {
+func (service *BlogService) CanViewBlog(viewerID string, blog *model.Blog) bool {
+	if strings.TrimSpace(viewerID) == "" || blog == nil || strings.TrimSpace(blog.AuthorID) == "" {
 		return false
+	}
+
+	if blog.AuthorID == viewerID {
+		return true
 	}
 
 	allowed, err := service.isFollowing(viewerID, blog.AuthorID)
@@ -64,11 +68,11 @@ func (service *BlogService) CanViewBlog(viewerID uuid.UUID, blog *model.Blog) bo
 	return allowed
 }
 
-func (service *BlogService) CanComment(viewerID uuid.UUID, blog *model.Blog) bool {
+func (service *BlogService) CanComment(viewerID string, blog *model.Blog) bool {
 	return service.CanViewBlog(viewerID, blog)
 }
 
-func (service *BlogService) getFollowingAuthorIDs(viewerID uuid.UUID) ([]uuid.UUID, error) {
+func (service *BlogService) getFollowingAuthorIDs(viewerID string) ([]string, error) {
 	type followingResponse struct {
 		User struct {
 			ID string `json:"id"`
@@ -81,7 +85,7 @@ func (service *BlogService) getFollowingAuthorIDs(viewerID uuid.UUID) ([]uuid.UU
 	}
 
 	client := &http.Client{Timeout: 5 * time.Second}
-	url := fmt.Sprintf("%s/api/followers/%s/following", baseURL, viewerID.String())
+	url := fmt.Sprintf("%s/api/followers/%s/following", baseURL, viewerID)
 	response, err := client.Get(url)
 	if err != nil {
 		return nil, err
@@ -97,31 +101,26 @@ func (service *BlogService) getFollowingAuthorIDs(viewerID uuid.UUID) ([]uuid.UU
 		return nil, err
 	}
 
-	authorIDs := make([]uuid.UUID, 0, len(payload))
+	authorIDs := make([]string, 0, len(payload))
 	for _, item := range payload {
 		if item.User.ID == "" {
 			continue
 		}
 
-		authorID, parseErr := uuid.Parse(item.User.ID)
-		if parseErr != nil {
-			continue
-		}
-
-		authorIDs = append(authorIDs, authorID)
+		authorIDs = append(authorIDs, item.User.ID)
 	}
 
 	return authorIDs, nil
 }
 
-func (service *BlogService) isFollowing(viewerID, authorID uuid.UUID) (bool, error) {
+func (service *BlogService) isFollowing(viewerID, authorID string) (bool, error) {
 	baseURL := strings.TrimRight(service.FollowersBaseURL, "/")
 	if baseURL == "" {
 		return false, errors.New("followers service url is required")
 	}
 
 	client := &http.Client{Timeout: 5 * time.Second}
-	url := fmt.Sprintf("%s/api/followers/%s/is-following/%s", baseURL, viewerID.String(), authorID.String())
+	url := fmt.Sprintf("%s/api/followers/%s/is-following/%s", baseURL, viewerID, authorID)
 	response, err := client.Get(url)
 	if err != nil {
 		return false, err

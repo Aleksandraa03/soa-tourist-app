@@ -39,14 +39,33 @@ func (handler *BlogHandler) Create(writer http.ResponseWriter, req *http.Request
 
 func (handler *BlogHandler) GetAll(writer http.ResponseWriter, req *http.Request) {
 	viewerIDValue := req.URL.Query().Get("userId")
-	viewerID, err := uuid.Parse(viewerIDValue)
-	if err != nil || viewerID == uuid.Nil {
-		writer.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(writer).Encode(map[string]string{"error": "userId query parameter is required"})
+	allParam := req.URL.Query().Get("all")
+
+	// Ako je all=true ili nema userId, vrati sve blogove
+	if allParam == "true" || viewerIDValue == "" {
+		blogs, err := handler.BlogService.BlogRepository.GetAllBlogs()
+		if err != nil {
+			println("Error while getting all blogs")
+			writer.Header().Set("Content-Type", "application/json")
+			writer.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(writer).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+
+		writer.Header().Set("Content-Type", "application/json")
+		writer.WriteHeader(http.StatusOK)
+		json.NewEncoder(writer).Encode(blogs)
 		return
 	}
 
-	blogs, err := handler.BlogService.GetAllBlogs(viewerID)
+	// Inače, filtriraj samo blogove onih što se prate
+	if viewerIDValue == "" {
+		writer.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(writer).Encode(map[string]string{"error": "userId query parameter is required or use ?all=true"})
+		return
+	}
+
+	blogs, err := handler.BlogService.GetAllBlogs(viewerIDValue)
 	if err != nil {
 		println("Error while getting blogs")
 		writer.Header().Set("Content-Type", "application/json")
@@ -121,8 +140,7 @@ func (handler *BlogHandler) GetByID(writer http.ResponseWriter, req *http.Reques
 	}
 
 	viewerIDValue := req.URL.Query().Get("userId")
-	viewerID, err := uuid.Parse(viewerIDValue)
-	if err != nil || viewerID == uuid.Nil {
+	if viewerIDValue == "" {
 		writer.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(writer).Encode(map[string]string{"error": "userId query parameter is required"})
 		return
@@ -135,7 +153,7 @@ func (handler *BlogHandler) GetByID(writer http.ResponseWriter, req *http.Reques
 		return
 	}
 
-	if !handler.BlogService.CanViewBlog(viewerID, blog) {
+	if !handler.BlogService.CanViewBlog(viewerIDValue, blog) {
 		writer.WriteHeader(http.StatusForbidden)
 		json.NewEncoder(writer).Encode(map[string]string{"error": "user can read only blogs of followed users"})
 		return
