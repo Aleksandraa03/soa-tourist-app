@@ -5,8 +5,9 @@ import com.soa.tourservice.model.Tour;
 import com.soa.tourservice.repository.TourRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+//import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TourService {
@@ -34,5 +35,13 @@ public class TourService {
 
     public List<Tour> getToursByAuthor(Long authorId) {
         return tourRepository.findByAuthorId(authorId);
+    }
+
+    public List<Tour> getAllTours() {
+        return tourRepository.findAll();
+    }
+
+    public Optional<Tour> getTourById(String tourId) {
+        return tourRepository.findById(tourId);
     }
 }
