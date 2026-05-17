@@ -80,7 +80,7 @@ services:
       - soa-network
 
   stakeholders-db:
-    image: postgres:13
+    image: postgres:16
     container_name: stakeholders-db
     environment:
       POSTGRES_USER: postgres
@@ -124,6 +124,19 @@ services:
       restart: unless-stopped
       networks:
         - soa-network
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api_gateway
+    ports: 
+      - 8000:8000
+    depends_on:
+      - blogs-service
+      - stakeholders-service
+      - tour-service
+    restart: unless-stopped
+    networks: 
+      - soa-network
 
 networks:
   soa-network:

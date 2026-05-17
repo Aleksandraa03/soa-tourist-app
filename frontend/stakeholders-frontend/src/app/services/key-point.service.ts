@@ -7,7 +7,7 @@ import { KeyPoint } from '../models/key-point.model';
   providedIn: 'root'
 })
 export class KeyPointService {
-  private apiUrl = 'http://localhost:8083/api/key-points';
+  private apiUrl = 'http://localhost:8000/api/key-points';
 
   constructor(private http: HttpClient) {}
 

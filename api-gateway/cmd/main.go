@@ -1,0 +1,158 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"strings"
+	"time"
+)
+
+func newReverseProxy(target string, prefixToRemove string) http.Handler {
+	targetURL, err := url.Parse(target)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return &httputil.ReverseProxy{
+		Rewrite: func(proxyRequest *httputil.ProxyRequest) {
+
+			originalPath := proxyRequest.In.URL.Path
+
+			proxyRequest.SetURL(targetURL)
+
+			if prefixToRemove != "" {
+				proxyRequest.Out.URL.Path = strings.TrimPrefix(
+					proxyRequest.In.URL.Path,
+					prefixToRemove,
+				)
+			}
+
+			if proxyRequest.Out.URL.Path == "" {
+				proxyRequest.Out.URL.Path = "/"
+			}
+
+			proxyRequest.Out.Host = targetURL.Host
+
+			log.Printf(
+				"[PROXY] %s %s -> %s%s",
+				proxyRequest.In.Method,
+				originalPath,
+				targetURL.String(),
+				proxyRequest.Out.URL.Path,
+			)
+		},
+
+		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+			log.Printf(
+				"[ERROR] %s %s -> %v",
+				r.Method,
+				r.URL.Path,
+				err,
+			)
+
+			http.Error(
+				w,
+				"Service unavailable",
+				http.StatusBadGateway,
+			)
+		},
+	}
+}
+
+func loggingMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+
+		start := time.Now()
+
+		log.Printf(
+			"[REQUEST] %s %s",
+			r.Method,
+			r.URL.Path,
+		)
+
+		next.ServeHTTP(w, r)
+
+		log.Printf(
+			"[DONE] %s %s (%v)",
+			r.Method,
+			r.URL.Path,
+			time.Since(start),
+		)
+	})
+}
+
+func main() {
+	mux := http.NewServeMux()
+
+	// BLOGS SERVICE
+	blogsProxy := newReverseProxy(
+		"http://blogs-service:8080",
+		"/api",
+	)
+
+	mux.Handle("/api/blogs", blogsProxy)
+	mux.Handle("/api/blogs/", blogsProxy)
+
+	// TOUR SERVICE
+	toursProxy := newReverseProxy(
+		"http://tour-service:8083",
+		"",
+	)
+
+	mux.Handle("/api/tours", toursProxy)
+	mux.Handle("/api/tours/", toursProxy)
+
+	keyPointsProxy := newReverseProxy(
+		"http://tour-service:8083",
+		"",
+	)
+
+	mux.Handle("/api/key-points", keyPointsProxy)
+	mux.Handle("/api/key-points/", keyPointsProxy)
+
+	// STAKEHOLDERS SERVICE
+	authProxy := newReverseProxy(
+		"http://stakeholders-service:8080",
+		"",
+	)
+
+	mux.Handle("/api/auth", authProxy)
+	mux.Handle("/api/auth/", authProxy)
+
+	usersProxy := newReverseProxy(
+		"http://stakeholders-service:8080",
+		"",
+	)
+
+	mux.Handle("/api/users", usersProxy)
+	mux.Handle("/api/users/", usersProxy)
+
+	profileProxy := newReverseProxy(
+		"http://stakeholders-service:8080",
+		"",
+	)
+
+	mux.Handle("/stakeholders/profile", profileProxy)
+	mux.Handle("/stakeholders/profile/", profileProxy)
+
+	// HEALTH CHECK
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		log.Println("[HEALTH] Gateway health check")
+
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("API Gateway is running"))
+	})
+
+	log.Println("API Gateway running on port 8000")
+
+	err := http.ListenAndServe(
+		":8000",
+		loggingMiddleware(mux),
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+}
