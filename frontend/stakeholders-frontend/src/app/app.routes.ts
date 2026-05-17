@@ -7,8 +7,10 @@ import { TourCreateComponent } from './pages/tour-create/tour-create';
 import { KeyPointCreateComponent } from './pages/key-point-create/key-point-create';
 import { BlogListComponent } from './pages/blog-list/blog-list';
 import { BlogDetailComponent } from './pages/blog-detail/blog-detail';
+import { PositionSimulatorComponent } from './pages/position-simulator/position-simulator';
 import { TourListComponent } from './pages/tour-list/tour-list';
 import { TourDetailComponent } from './pages/tour-detail/tour-detail';
+
 
 
 export const routes: Routes = [
@@ -22,6 +24,7 @@ export const routes: Routes = [
   { path: 'tours', component: TourCreateComponent },
   { path: 'blogs', component: BlogListComponent },
   { path: 'blogs/:blogId', component: BlogDetailComponent },
-  { path: 'tours/:tourId/key-points/create', component: KeyPointCreateComponent }
+  { path: 'tours/:tourId/key-points/create',component: KeyPointCreateComponent},
+  { path: 'position-simulator', component: PositionSimulatorComponent }
 
 ];

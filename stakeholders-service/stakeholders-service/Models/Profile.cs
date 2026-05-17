@@ -13,5 +13,8 @@
         public string? Biography { get; set; }
         public string? Motto { get; set; }
 
+        // Position Simulator variables
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
     }
 }

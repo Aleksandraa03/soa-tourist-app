@@ -30,4 +30,23 @@ export class ProfileService {
       headers: this.getAuthHeaders()
     });
   }
+
+  getPosition(userId: number) {
+    return this.http.get<any>(
+      `${this.apiUrl}/${userId}/position`,
+      {
+        headers: this.getAuthHeaders()
+      }
+    );
+  }
+  
+  updatePosition(userId: number, latitude: number, longitude: number) {
+    return this.http.put(
+      `${this.apiUrl}/${userId}/position`,
+      { latitude, longitude },
+      {
+        headers: this.getAuthHeaders()
+      }
+    );
+  }
 }
