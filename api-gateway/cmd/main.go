@@ -43,7 +43,18 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 				proxyRequest.Out.URL.Path,
 			)
 		},
+		ModifyResponse: func(resp *http.Response) error {
+		resp.Header.Del("Access-Control-Allow-Origin")
+		resp.Header.Del("Access-Control-Allow-Methods")
+		resp.Header.Del("Access-Control-Allow-Headers")
+		resp.Header.Del("Access-Control-Allow-Credentials")
 
+		resp.Header.Set("Access-Control-Allow-Origin", "http://localhost:4200")
+		resp.Header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		resp.Header.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
+		return nil
+		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf(
 				"[ERROR] %s %s -> %v",
@@ -60,6 +71,8 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 		},
 	}
 }
+
+
 
 func loggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -80,6 +93,21 @@ func loggingMiddleware(next http.Handler) http.Handler {
 			r.URL.Path,
 			time.Since(start),
 		)
+	})
+}
+
+
+func corsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodOptions {
+			w.Header().Set("Access-Control-Allow-Origin", "http://localhost:4200")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+
+		next.ServeHTTP(w, r)
 	})
 }
 
@@ -159,11 +187,14 @@ func main() {
 	log.Println("API Gateway running on port 8000")
 
 	err := http.ListenAndServe(
-		":8000",
-		loggingMiddleware(mux),
-	)
+	":8000",
+	corsMiddleware(loggingMiddleware(mux)),
+)
 
 	if err != nil {
 		log.Fatal(err)
 	}
+
+
+	
 }
