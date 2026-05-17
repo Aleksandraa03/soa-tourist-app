@@ -10,7 +10,7 @@ import { CreateCommentRequest } from '../models/create-comment-request.model';
 })
 export class BlogService {
   // Point to blogs-service; adjust if you use an API gateway.
-  private apiUrl = 'http://localhost:8080/blogs';
+  private apiUrl = 'http://localhost:8000/api/blogs';
 
   constructor(private http: HttpClient) {}
 

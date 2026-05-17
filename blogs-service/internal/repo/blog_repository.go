@@ -60,13 +60,18 @@ func (repo *BlogRepository) GetBlogsByAuthorIDs(authorIDs []string) ([]model.Blo
 func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog
 
+	println("SEARCH ID:", id.String())
+
 	result := repo.DatabaseConnection.
 		Preload("Images").
-		First(&blog, "id = ?", id)
+		First(&blog, "id = ?", id.String())
 
 	if result.Error != nil {
+		println("GRESKA:", result.Error.Error())
 		return nil, result.Error
 	}
+
+	println("NASAO BLOG:", blog.Title)
 
 	return &blog, nil
 }

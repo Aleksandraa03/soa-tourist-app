@@ -87,10 +87,11 @@ func main() {
 	mux := http.NewServeMux()
 
 	// BLOGS SERVICE
-	blogsProxy := newReverseProxy(
+		blogsProxy := newReverseProxy(
 		"http://blogs-service:8080",
 		"/api",
-	)
+
+)
 
 	mux.Handle("/api/blogs", blogsProxy)
 	mux.Handle("/api/blogs/", blogsProxy)
@@ -136,6 +137,16 @@ func main() {
 
 	mux.Handle("/stakeholders/profile", profileProxy)
 	mux.Handle("/stakeholders/profile/", profileProxy)
+
+	
+	followersProxy := newReverseProxy(
+		"http://followers-service:3004",
+		"",
+	)
+
+	mux.Handle("/api/followers", followersProxy)
+	mux.Handle("/api/followers/", followersProxy)
+
 
 	// HEALTH CHECK
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
