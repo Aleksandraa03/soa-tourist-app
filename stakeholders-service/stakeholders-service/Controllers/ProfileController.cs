@@ -50,4 +50,40 @@ public class ProfileController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+
+    [HttpGet("{userId:int}/position")]
+    public IActionResult GetPosition(int userId)
+    {
+        var position = _profileService.GetPosition(userId);
+
+        if (position == null)
+            return NotFound();
+
+        return Ok(position);
+    }
+
+    [Authorize]
+    [HttpPut("{userId:int}/position")]
+    public IActionResult UpdatePosition(
+        int userId,
+        [FromBody] TouristPositionDto dto)
+    {
+        var claimValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    
+        if (!int.TryParse(claimValue, out var loggedUserId))
+            return Unauthorized();
+    
+        if (loggedUserId != userId)
+            return Forbid();
+    
+        try
+        {
+            var updated = _profileService.UpdatePosition(userId, dto);
+            return Ok(updated);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }

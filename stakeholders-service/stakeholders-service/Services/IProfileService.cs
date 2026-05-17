@@ -6,4 +6,7 @@ public interface IProfileService
 {
     ProfileDto? GetProfile(int userId);
     ProfileDto UpdateProfile(int userId, UpdateProfileDto dto);
+
+    TouristPositionDto? GetPosition(int userId);
+    TouristPositionDto UpdatePosition(int userId, TouristPositionDto dto);
 }
