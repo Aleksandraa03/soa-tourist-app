@@ -36,7 +36,11 @@ func (handler *CommentHandler) CreateComment(writer http.ResponseWriter, req *ht
 	if err != nil {
 		println("Error while creating comment")
 		writer.Header().Set("Content-Type", "application/json")
-		writer.WriteHeader(http.StatusNotFound)
+		statusCode := http.StatusNotFound
+		if err.Error() == "user can comment only on blogs of followed users" {
+			statusCode = http.StatusForbidden
+		}
+		writer.WriteHeader(statusCode)
 		json.NewEncoder(writer).Encode(map[string]string{"error": err.Error()})
 		return
 	}

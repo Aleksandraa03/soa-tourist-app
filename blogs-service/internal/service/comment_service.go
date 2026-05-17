@@ -14,9 +14,13 @@ func (service *BlogService) CreateComment(comment *model.Comment) error {
 		return errors.New("comment text is required")
 	}
 
-	_, err := service.BlogRepository.GetByID(comment.BlogID)
+	blog, err := service.BlogRepository.GetByID(comment.BlogID)
 	if err != nil {
 		return errors.New("blog not found")
+	}
+
+	if !service.CanComment(comment.AuthorID, blog) {
+		return errors.New("user can comment only on blogs of followed users")
 	}
 
 	comment.UpdatedAt = time.Now()

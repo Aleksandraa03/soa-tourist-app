@@ -36,6 +36,26 @@ func (repo *BlogRepository) GetAllBlogs() ([]model.Blog, error) {
 	return blogs, nil
 }
 
+func (repo *BlogRepository) GetBlogsByAuthorIDs(authorIDs []uuid.UUID) ([]model.Blog, error) {
+	var blogs []model.Blog
+
+	if len(authorIDs) == 0 {
+		return blogs, nil
+	}
+
+	result := repo.DatabaseConnection.
+		Preload("Images").
+		Where("author_id IN ?", authorIDs).
+		Order("created_at desc").
+		Find(&blogs)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return blogs, nil
+}
+
 
 func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog

@@ -9,6 +9,7 @@ import (
 
 type Blog struct {
 	ID          uuid.UUID   `json:"id" gorm:"type:uuid;primaryKey"`
+	AuthorID    uuid.UUID   `json:"authorId" gorm:"type:uuid;not null;index"`
 	Title       string      `json:"title" gorm:"not null;type:varchar(255)"`
 	Description string      `json:"description" gorm:"not null;type:text"` 
 	CreatedAt   time.Time   `json:"createdAt"`

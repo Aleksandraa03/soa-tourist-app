@@ -56,6 +56,7 @@ func startServer(handler *handler.BlogHandler, commentHandler *handler.CommentHa
 	router := mux.NewRouter().StrictSlash(true)
 
 	router.HandleFunc("/blogs", handler.GetAll).Methods("GET")
+	router.HandleFunc("/blogs/{blogId}", handler.GetByID).Methods("GET")
 	router.HandleFunc("/blogs", handler.Create).Methods("POST")
 	router.HandleFunc("/blogs/like", handler.ToggleLike).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.CreateComment).Methods("POST")
@@ -94,7 +95,7 @@ func main() {
 	blogLikeService := &service.BlogLikeService{BlogLikeRepository: blogLikeRepo}
 
 	blogRepo := &repo.BlogRepository{DatabaseConnection: database}
-	blogService := &service.BlogService{BlogRepository: blogRepo}
+	blogService := &service.BlogService{BlogRepository: blogRepo, FollowersBaseURL: getEnv("FOLLOWERS_SERVICE_URL", "http://localhost:3004")}
 
 	blogHandler := &handler.BlogHandler{BlogService: blogService, BlogLikeService: blogLikeService}
 	commentHandler := &handler.CommentHandler{BlogService: blogService}
