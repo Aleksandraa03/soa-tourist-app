@@ -1,18 +1,29 @@
 <div class="page-shell">
-  <section class="card">
-    <p class="eyebrow">Blogs</p>
-    <h1>Blog list</h1>
-    <p class="subtext">Open a blog to see comments and add a new one.</p>
+  <section class="card hero-card">
+    <div>
+      <p class="eyebrow">Blogs</p>
+      <h1>Discover travel stories</h1>
+      <p class="subtext">Open a blog to read the full content, comments, and discussion.</p>
+    </div>
 
     <p class="muted" *ngIf="loading">Loading blogs...</p>
     <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
 
     <div class="blog-grid" *ngIf="!loading">
-      <a class="blog-card" *ngFor="let blog of blogs" [routerLink]="['/blogs', blog.id]" [state]="{ blog: blog }">
-        <h2>{{ blog.title }}</h2>
-        <p class="blog-meta">Created: {{ formatDate(blog.createdAt) }}</p>
-        <p class="blog-description">{{ blog.description }}</p>
-      </a>
+      <div class="blog-card" *ngFor="let blog of blogs">
+        <a class="blog-link" [routerLink]="['/blogs', blog.id]" [state]="{ blog: blog }">
+          <div class="blog-topline">
+            <h2>{{ blog.title }}</h2>
+            <span class="owner-badge" *ngIf="isOwnBlog(blog)">Your blog</span>
+          </div>
+          <p class="blog-author">Author: {{ getAuthorLabel(blog) }}</p>
+          <p class="blog-meta">Created: {{ formatDate(blog.createdAt) }}</p>
+          <p class="blog-description">Tap to open the full post.</p>
+        </a>
+        <div class="blog-actions">
+          <app-follow-button *ngIf="blog?.authorId && !isOwnBlog(blog)" [targetUserId]="blog?.authorId"></app-follow-button>
+        </div>
+      </div>
 
       <p class="muted" *ngIf="blogs.length === 0">No blogs yet.</p>
     </div>

@@ -10,7 +10,7 @@ import (
 type Comment struct {
 	ID         uuid.UUID `json:"id" gorm:"type:uuid;primaryKey"`
 	BlogID     uuid.UUID `json:"blogId" gorm:"type:uuid;not null"`
-	AuthorID   uuid.UUID `json:"authorId" gorm:"type:uuid;not null"`
+	AuthorID   string    `json:"authorId" gorm:"type:varchar(64);not null;index"`
 	AuthorName string    `json:"authorName" gorm:"not null;type:varchar(255)"`
 	Text       string    `json:"text" gorm:"not null;type:text"`
 	CreatedAt  time.Time `json:"createdAt"`

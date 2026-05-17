@@ -15,6 +15,7 @@ services:
       DB_PASSWORD: root
       DB_NAME: blogs_db
       APP_PORT: 8080
+      FOLLOWERS_SERVICE_URL: http://followers-service:3004
     depends_on:
       blogs-db:
         condition: service_healthy
@@ -125,6 +126,48 @@ services:
       networks:
         - soa-network
 
+  followers-service:
+    build:
+      context: ./followers-service
+      dockerfile: Dockerfile
+    container_name: followers-service
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: password
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  neo4j:
+    image: neo4j:5.24
+    container_name: neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/password
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p password 'RETURN 1' > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - soa-network
+
   api-gateway:
     build: ./api-gateway
     container_name: api_gateway
@@ -134,6 +177,7 @@ services:
       - blogs-service
       - stakeholders-service
       - tour-service
+      - followers-service
     restart: unless-stopped
     networks: 
       - soa-network
@@ -146,3 +190,5 @@ volumes:
   blogs-db-data:
   stakeholders-db-data:
   tour-mongo-data:
+  neo4j-data:
+  neo4j-logs:

@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { FollowersService } from '../../services/followers.service';
 
 
 @Component({
@@ -20,6 +21,7 @@ export class LoginComponent {
 
   constructor(
     private authService: AuthService,
+    private followersService: FollowersService,
     private router: Router
   ) {}
 
@@ -44,6 +46,8 @@ export class LoginComponent {
         localStorage.setItem('token', res.token.token);
         localStorage.setItem('username', res.token.username);
         localStorage.setItem('role', res.token.role);
+        this.storeUserIdFromToken(res.token.token);
+        this.registerUserInFollowersGraph();
 
         this.successMessage = 'Login successful!';
 
@@ -62,6 +66,33 @@ export class LoginComponent {
         console.error('Login failed', err);
         this.errorMessage = err.error?.message || 'Login failed.';
       }
+    });
+  }
+
+  private storeUserIdFromToken(token: string): void {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const userId = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'];
+
+      if (userId !== undefined && userId !== null && String(userId).trim() !== '') {
+        localStorage.setItem('userId', String(userId));
+      }
+    } catch {
+      // Ignore malformed token payload here; profile page can still resolve it later.
+    }
+  }
+
+  private registerUserInFollowersGraph(): void {
+    const userId = localStorage.getItem('userId') || '';
+    const username = localStorage.getItem('username') || '';
+
+    if (!userId || !username) {
+      return;
+    }
+
+    this.followersService.upsertUser({ id: userId, username }).subscribe({
+      next: () => undefined,
+      error: () => undefined
     });
   }
 }

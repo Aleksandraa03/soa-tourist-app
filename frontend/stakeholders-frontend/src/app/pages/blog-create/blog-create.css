@@ -1,0 +1,275 @@
+.page-shell {
+  max-width: 1180px;
+  margin: 32px auto;
+  padding: 0 20px 40px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e7e7ea;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(14, 24, 44, 0.08);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 30px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  color: #6a7280;
+  margin: 0 0 10px;
+}
+
+.hero h1,
+.form-card h2,
+.info-card h2 {
+  margin: 0;
+}
+
+.subtext,
+.upload-hint {
+  color: #4b5563;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  gap: 20px;
+}
+
+.form-card,
+.info-card {
+  padding: 24px;
+}
+
+.form-group {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+label {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.95rem;
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  border: 1px solid #d8dde6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  box-sizing: border-box;
+  font-size: 0.95rem;
+  color: #1f2937;
+}
+
+input[type="text"] {
+  height: 44px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 180px;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+}
+
+.char-count {
+  font-size: 0.85rem;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.file-upload-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  border: 2px dashed #d8dde6;
+  border-radius: 12px;
+  background: #f9fafb;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.file-upload-wrapper:hover {
+  border-color: #111827;
+  background: #f3f4f6;
+}
+
+.file-upload-wrapper input[type="file"] {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.file-upload-wrapper input[type="file"]:disabled {
+  cursor: not-allowed;
+}
+
+.file-upload-wrapper::before {
+  content: '📸 Click to upload images or drag & drop';
+  position: absolute;
+  font-size: 0.95rem;
+  color: #4b5563;
+  text-align: center;
+  pointer-events: none;
+}
+
+.upload-hint {
+  font-size: 0.85rem;
+  text-align: center;
+  margin: 0;
+}
+
+.image-previews {
+  margin-top: 20px;
+}
+
+.preview-title {
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.preview-item {
+  position: relative;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #f3f4f6;
+}
+
+.preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b42318;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.remove-btn:hover:not(:disabled) {
+  background: #b42318;
+  color: white;
+}
+
+.remove-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.error {
+  color: #b42318;
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+.success {
+  color: #0f766e;
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+.submit-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 14px 32px;
+  background: #111827;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-top: 8px;
+  transition: all 0.3s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #1f2937;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.info-card h3 {
+  font-size: 1rem;
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: #1f2937;
+}
+
+.guideline-section {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.guideline-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.guideline-section p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+@media (max-width: 920px) {
+  .hero,
+  .content-grid {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .preview-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+}
