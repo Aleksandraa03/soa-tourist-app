@@ -1,0 +1,138 @@
+<div class="profile-page">
+  <div class="profile-card">
+    <div *ngIf="loading" class="message info-message">
+      Loading profile...
+    </div>
+
+    <div *ngIf="errorMessage" class="message error-message">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!loading && !errorMessage">
+      <div class="profile-header">
+        <img
+          [src]="profile.profilePicture || 'https://cdn-icons-png.flaticon.com/512/847/847969.png'"
+          alt="Profile picture"
+          class="profile-image"
+        />
+
+        <div class="profile-info">
+          <h1>
+            {{ profile.firstName || username || 'First name' }}
+            {{ profile.lastName || '' }}
+          </h1>
+          <p class="motto" *ngIf="profile.motto">"{{ profile.motto }}"</p>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>First name</h3>
+        <p>{{ profile.firstName || '-' }}</p>
+      </div>
+
+      <div class="profile-section">
+        <h3>Last name</h3>
+        <p>{{ profile.lastName || '-' }}</p>
+      </div>
+
+      <div class="profile-section">
+        <h3>Biography</h3>
+        <p>{{ profile.biography || 'No biography added yet.' }}</p>
+      </div>
+
+      <div class="profile-section">
+        <h3>Motto</h3>
+        <p>{{ profile.motto || 'No motto added yet.' }}</p>
+      </div>
+
+      <div *ngIf="successMessage" class="message success-message">
+        {{ successMessage }}
+      </div>
+
+      <div class="profile-actions">
+        <button class="edit-btn" (click)="openEditModal()">Edit Profile</button>
+
+        <button class="edit-btn" routerLink="/tours">
+          My Tours
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="isEditModalOpen">
+    <div class="modal">
+      <h2>Edit Profile</h2>
+
+      <div class="form-group">
+        <label for="firstName">First name</label>
+        <input
+          id="firstName"
+          type="text"
+          [(ngModel)]="editProfile.firstName"
+          placeholder="Enter first name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Last name</label>
+        <input
+          id="lastName"
+          type="text"
+          [(ngModel)]="editProfile.lastName"
+          placeholder="Enter last name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="profilePicture">Profile picture</label>
+
+        <input
+            id="profilePicture"
+            type="file"
+            accept="image/*"
+            (change)="onFileSelected($event)"
+        />
+
+        <!-- Preview slike -->
+        <div *ngIf="editProfile.profilePicture" style="margin-top: 10px;">
+            <img
+            [src]="editProfile.profilePicture"
+            alt="Preview"
+            style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;"
+            />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="biography">Biography</label>
+        <textarea
+          id="biography"
+          rows="4"
+          [(ngModel)]="editProfile.biography"
+          placeholder="Enter biography"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="motto">Motto</label>
+        <input
+          id="motto"
+          type="text"
+          [(ngModel)]="editProfile.motto"
+          placeholder="Enter motto"
+        />
+      </div>
+
+      <div *ngIf="errorMessage" class="message error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="closeEditModal()">Cancel</button>
+        <button class="save-btn" (click)="saveProfile()" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

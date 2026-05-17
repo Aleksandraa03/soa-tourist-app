@@ -1,0 +1,194 @@
+version: '3.9'
+
+services:
+  blogs-service:
+    build:
+      context: ./blogs-service
+      dockerfile: Dockerfile
+    container_name: blogs-service
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: blogs-db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: root
+      DB_NAME: blogs_db
+      APP_PORT: 8080
+      FOLLOWERS_SERVICE_URL: http://followers-service:3004
+    depends_on:
+      blogs-db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  blogs-db:
+    image: postgres:16
+    container_name: blogs-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: blogs_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - blogs-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blogs_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  stakeholders-service:
+    build:
+      context: ./stakeholders-service/stakeholders-service
+      dockerfile: Dockerfile
+      target: final
+    container_name: stakeholders-service
+    ports:
+      - "5258:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=stakeholders-db;Port=5432;Database=stakeholders_db;Username=postgres;Password=root
+      Jwt__Key: ovo-je-moj-jako-dugacak-tajni-kljuc-123456789
+      Jwt__Issuer: stakeholders_service
+      Jwt__Audience: stakeholders_service_users
+    depends_on:
+      stakeholders-db:
+        condition: service_healthy
+      stakeholders-migration:
+        condition: service_completed_successfully
+    restart: on-failure
+    networks:
+      - soa-network
+
+  stakeholders-migration:
+    build:
+      context: ./stakeholders-service/stakeholders-service
+      dockerfile: Dockerfile
+      target: execute-migration
+    container_name: stakeholders-migration
+    environment:
+      ConnectionStrings__DefaultConnection: Host=stakeholders-db;Port=5432;Database=stakeholders_db;Username=postgres;Password=root
+    depends_on:
+      stakeholders-db:
+        condition: service_healthy
+    networks:
+      - soa-network
+
+  stakeholders-db:
+    image: postgres:16
+    container_name: stakeholders-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: stakeholders_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - stakeholders-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stakeholders_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: always
+    networks:
+      - soa-network
+    
+  tour-service:
+    build:
+      context: ./tour-service
+      dockerfile: Dockerfile
+    container_name: tour-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_APPLICATION_JSON: '{"spring":{"data":{"mongodb":{"uri":"mongodb://tour-mongo:27017/tour_db"}}}}'
+    depends_on:
+      - tour-mongo
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  tour-mongo:
+      image: mongo:7
+      container_name: tour-mongo
+      ports:
+        - "27017:27017"
+      volumes:
+        - tour-mongo-data:/data/db
+      restart: unless-stopped
+      networks:
+        - soa-network
+
+  followers-service:
+    build:
+      context: ./followers-service
+      dockerfile: Dockerfile
+    container_name: followers-service
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: password
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  neo4j:
+    image: neo4j:5.24
+    container_name: neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/password
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p password 'RETURN 1' > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api_gateway
+    ports: 
+      - 8000:8000
+    depends_on:
+      - blogs-service
+      - stakeholders-service
+      - tour-service
+      - followers-service
+    restart: unless-stopped
+    networks: 
+      - soa-network
+
+networks:
+  soa-network:
+    driver: bridge
+
+volumes:
+  blogs-db-data:
+  stakeholders-db-data:
+  tour-mongo-data:
+  neo4j-data:
+  neo4j-logs:

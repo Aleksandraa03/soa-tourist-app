@@ -1,0 +1,125 @@
+<div class="page-shell">
+  <section class="card hero">
+    <div>
+      <p class="eyebrow">Create new</p>
+      <h1>Create a Blog Post</h1>
+      <p class="subtext">Share your thoughts and experiences with other travelers</p>
+    </div>
+  </section>
+
+  <section class="content-grid">
+    <article class="card form-card">
+      <form (ngSubmit)="submitForm()">
+        <!-- Title -->
+        <div class="form-group">
+          <label for="title">Title *</label>
+          <input
+            id="title"
+            type="text"
+            [(ngModel)]="formData.title"
+            name="title"
+            placeholder="Enter blog title (e.g., My Trip to Paris)"
+            maxlength="200"
+            required
+          />
+          <p class="char-count">{{ formData.title.length }}/200</p>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea
+            id="description"
+            [(ngModel)]="formData.description"
+            name="description"
+            placeholder="Write your blog description here (minimum 10 characters)"
+            rows="8"
+            minlength="10"
+            required
+          ></textarea>
+          <p class="char-count">{{ formData.description.length }} characters</p>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="form-group">
+          <label for="images">Upload Images (Optional, max 5)</label>
+          <div class="file-upload-wrapper">
+            <input
+              id="images"
+              type="file"
+              multiple
+              accept="image/*"
+              (change)="onImageSelected($event)"
+              disabled="{{ loading }}"
+            />
+            <p class="upload-hint">PNG, JPG, GIF up to 5MB each</p>
+          </div>
+
+          <!-- Image Previews -->
+          <div class="image-previews" *ngIf="imagePreviews.length > 0">
+            <p class="preview-title">Images ({{ imagePreviews.length }}/5)</p>
+            <div class="preview-grid">
+              <div class="preview-item" *ngFor="let preview of imagePreviews; let i = index">
+                <img [src]="preview" alt="Preview {{ i + 1 }}" />
+                <button
+                  type="button"
+                  class="remove-btn"
+                  (click)="removeImage(i)"
+                  [disabled]="loading"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+
+        <!-- Submit Button -->
+        <button type="submit" class="submit-btn" [disabled]="loading">
+          {{ loading ? 'Creating blog...' : 'Create Blog' }}
+        </button>
+      </form>
+    </article>
+
+    <!-- Info Sidebar -->
+    <aside class="card info-card">
+      <h2>Blog Guidelines</h2>
+      
+      <div class="guideline-section">
+        <h3>Title</h3>
+        <p>
+          Use a catchy, descriptive title that summarizes your blog post.
+          Keep it under 200 characters.
+        </p>
+      </div>
+
+      <div class="guideline-section">
+        <h3>Description</h3>
+        <p>
+          Write a detailed description of your experience. Share insights,
+          tips, and memories that other travelers might find helpful.
+        </p>
+      </div>
+
+      <div class="guideline-section">
+        <h3>Images</h3>
+        <p>
+          Upload up to 5 high-quality images to complement your blog post.
+          Images help tell your story more effectively.
+        </p>
+      </div>
+
+      <div class="guideline-section">
+        <h3>After Creation</h3>
+        <p>
+          Your blog will be visible to users who follow you. They can comment
+          and like your posts. Be respectful and authentic in your content.
+        </p>
+      </div>
+    </aside>
+  </section>
+</div>

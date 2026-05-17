@@ -1,0 +1,33 @@
+<div class="app-shell">
+	<header class="topbar">
+		<div>
+			<p class="brand-label">Stakeholders app</p>
+			<h1>Tourist project workspace</h1>
+		</div>
+
+		<nav class="nav-links" *ngIf="!isLoggedIn()">
+			<a routerLink="/register" routerLinkActive="active-link">Register</a>
+			<a routerLink="/login" routerLinkActive="active-link">Login</a>
+		</nav>
+
+		<nav class="nav-links" *ngIf="isUser()">
+			<a routerLink="/position-simulator" routerLinkActive="active-link">Position Simulator</a>
+			<a routerLink="/profile" routerLinkActive="active-link">Profile</a>
+			<a routerLink="/blogs" routerLinkActive="active-link">Blogs</a>
+			<a routerLink="/blogs/create" routerLinkActive="active-link">Create Blog</a>
+			<a routerLink="/users" routerLinkActive="active-link">Users</a>
+			<a routerLink="/tours-list" routerLinkActive="active-link">Tour list</a>
+			<a routerLink="/tours" routerLinkActive="active-link">My tours</a>
+			<button type="button" class="nav-button" (click)="logout()">Logout</button>
+		</nav>
+
+		<nav class="nav-links" *ngIf="isAdmin()">
+			<a routerLink="/admin/users" routerLinkActive="active-link">Admin users</a>
+			<button type="button" class="nav-button" (click)="logout()">Logout</button>
+		</nav>
+	</header>
+
+	<main class="app-content">
+		<router-outlet></router-outlet>
+	</main>
+</div>
