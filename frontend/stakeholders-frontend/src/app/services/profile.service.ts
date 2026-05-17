@@ -7,7 +7,7 @@ import { Profile } from '../models/profile.model';
   providedIn: 'root'
 })
 export class ProfileService {
-  private apiUrl = 'http://localhost:5258/stakeholders/profile';
+  private apiUrl = 'http://localhost:8000/stakeholders/profile';
 
   constructor(private http: HttpClient) {}
 

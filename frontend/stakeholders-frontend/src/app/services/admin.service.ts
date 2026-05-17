@@ -7,7 +7,7 @@ import { User } from '../models/user.model';
   providedIn: 'root'
 })
 export class AdminService {
-  private apiUrl = 'http://localhost:5258/api/users';
+  private apiUrl = 'http://localhost:8000/api/users';
 
   constructor(private http: HttpClient) {}
 

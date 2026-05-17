@@ -45,11 +45,43 @@ func main() {
 		"",
 	)
 
+	keyPointsProxy := newReverseProxy(
+		"http://tour-service:8083",
+		"",
+	)
+
+	authProxy := newReverseProxy(
+		"http://stakeholders-service:8080",
+		"",
+	)
+
+	usersProxy := newReverseProxy(
+		"http://stakeholders-service:8080",
+		"",
+	)
+
+	profileProxy := newReverseProxy(
+		"http://stakeholders-service:8080",
+		"",
+	)
+
 	mux.Handle("/api/blogs", blogsProxy)
 	mux.Handle("/api/blogs/", blogsProxy)
 
 	mux.Handle("/api/tours", toursProxy)
 	mux.Handle("/api/tours/", toursProxy)
+
+	mux.Handle("/api/key-points", keyPointsProxy)
+	mux.Handle("/api/key-points/", keyPointsProxy)
+
+	mux.Handle("/api/auth", authProxy)
+	mux.Handle("/api/auth/", authProxy)
+
+	mux.Handle("/api/users", usersProxy)
+	mux.Handle("/api/users/", usersProxy)
+
+	mux.Handle("/stakeholders/profile", profileProxy)
+	mux.Handle("/stakeholders/profile/", profileProxy)
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
