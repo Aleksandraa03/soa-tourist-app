@@ -68,4 +68,35 @@ public class ProfileService : IProfileService
             Motto = profile.Motto
         };
     }
+
+    public TouristPositionDto? GetPosition(int userId)
+    {
+        var profile = _db.Profiles.FirstOrDefault(p => p.UserId == userId);
+
+        if (profile == null ||
+            profile.Latitude == null ||
+            profile.Longitude == null)
+            return null;
+
+        return new TouristPositionDto
+        {
+            Latitude = profile.Latitude.Value,
+            Longitude = profile.Longitude.Value
+        };
+    }
+
+    public TouristPositionDto UpdatePosition(int userId, TouristPositionDto dto)
+    {
+        var profile = _db.Profiles.FirstOrDefault(p => p.UserId == userId);
+    
+        if (profile == null)
+            throw new Exception("Profile not found.");
+    
+        profile.Latitude = dto.Latitude;
+        profile.Longitude = dto.Longitude;
+    
+        _db.SaveChanges();
+    
+        return dto;
+    }
 }

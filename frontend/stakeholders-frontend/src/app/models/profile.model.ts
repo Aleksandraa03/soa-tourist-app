@@ -5,4 +5,6 @@ export interface Profile {
   profilePicture?: string | null;
   biography?: string | null;
   motto?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
