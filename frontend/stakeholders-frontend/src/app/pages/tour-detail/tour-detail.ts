@@ -21,6 +21,13 @@ export class TourDetailComponent implements OnInit {
   errorMessage = '';
   reviewForm: FormGroup;
   submittingReview = false;
+  readonly ratingOptions = [
+    { value: 5, label: '5 - Excellent' },
+    { value: 4, label: '4 - Very good' },
+    { value: 3, label: '3 - Good' },
+    { value: 2, label: '2 - Fair' },
+    { value: 1, label: '1 - Poor' }
+  ];
 
   constructor(
     private tourService: TourService,
@@ -122,5 +129,10 @@ export class TourDetailComponent implements OnInit {
 
   getStarRating(rating: number): string {
     return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+  }
+
+  getSelectedRatingLabel(): string {
+    const currentRating = Number(this.reviewForm.get('rating')?.value || 5);
+    return this.ratingOptions.find(option => option.value === currentRating)?.label ?? '5 - Excellent';
   }
 }

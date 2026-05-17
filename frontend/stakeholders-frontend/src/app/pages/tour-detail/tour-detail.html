@@ -3,24 +3,36 @@
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
   <div *ngIf="!loading && tour" class="tour-detail">
-    <h1>{{ tour.name }}</h1>
-    <p class="description">{{ tour.description }}</p>
+    <div class="tour-hero">
+      <div>
+        <p class="eyebrow">Tour details</p>
+        <h1>{{ tour.name }}</h1>
+        <p class="description">{{ tour.description }}</p>
+      </div>
 
-    <div class="tour-meta">
-      <span class="difficulty">Difficulty: {{ tour.difficulty }}</span>
-      <span class="status">Status: {{ tour.status }}</span>
-      <span class="price" *ngIf="tour.price > 0">Price: ${{ tour.price }}</span>
-      <span class="author">Author ID: {{ tour.authorId }}</span>
+      <div class="tour-meta">
+        <span class="meta-pill difficulty">Difficulty: {{ tour.difficulty }}</span>
+        <span class="meta-pill status">Status: {{ tour.status }}</span>
+        <span class="meta-pill price" *ngIf="tour.price > 0">Price: ${{ tour.price }}</span>
+        <span class="meta-pill author">Author ID: {{ tour.authorId }}</span>
+      </div>
     </div>
 
-    <div *ngIf="tour.tags && tour.tags.length > 0" class="tags">
-      <strong>Tags:</strong>
-      <span *ngFor="let tag of tour.tags" class="tag">{{ tag }}</span>
+    <div *ngIf="tour.tags && tour.tags.length > 0" class="tags-block">
+      <span class="section-label">Tags</span>
+      <div class="tags">
+        <span *ngFor="let tag of tour.tags" class="tag">{{ tag }}</span>
+      </div>
     </div>
   </div>
 
   <div class="reviews-section">
-    <h2>Reviews</h2>
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Community feedback</p>
+        <h2>Reviews</h2>
+      </div>
+    </div>
 
     <div *ngIf="reviewsLoading" class="loading-reviews">Loading reviews...</div>
 
@@ -44,50 +56,56 @@
     </div>
 
     <div class="add-review-section">
-      <h3>Add Your Review</h3>
+      <div class="review-form-header">
+        <div>
+          <p class="eyebrow">Share your experience</p>
+          <h3>Add your review</h3>
+        </div>
+        <div class="selected-rating">Selected: {{ getSelectedRatingLabel() }}</div>
+      </div>
+
       <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" class="review-form">
-        <div class="form-group">
-          <label>Your Name *</label>
-          <input type="text" formControlName="touristName" placeholder="Enter your name" required>
-          <div *ngIf="reviewForm.get('touristName')?.invalid && reviewForm.get('touristName')?.touched" class="error-msg">
-            Name is required
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Your name *</label>
+            <input type="text" formControlName="touristName" placeholder="Enter your name" required>
+            <div *ngIf="reviewForm.get('touristName')?.invalid && reviewForm.get('touristName')?.touched" class="error-msg">
+              Name is required
+            </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Rating (1-5) *</label>
-          <select formControlName="rating" required>
-            <option value="1">1 - Poor</option>
-            <option value="2">2 - Fair</option>
-            <option value="3">3 - Good</option>
-            <option value="4">4 - Very Good</option>
-            <option value="5">5 - Excellent</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Comment *</label>
-          <textarea formControlName="comment" placeholder="Share your experience" required></textarea>
-          <div *ngIf="reviewForm.get('comment')?.invalid && reviewForm.get('comment')?.touched" class="error-msg">
-            Comment is required
+          <div class="form-group">
+            <label>Rating (1-5) *</label>
+            <select formControlName="rating" required>
+              <option *ngFor="let option of ratingOptions" [ngValue]="option.value">{{ option.label }}</option>
+            </select>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Date Visited *</label>
-          <input type="date" formControlName="dateVisited" required>
-          <div *ngIf="reviewForm.get('dateVisited')?.invalid && reviewForm.get('dateVisited')?.touched" class="error-msg">
-            Date is required
+          <div class="form-group full-width">
+            <label>Comment *</label>
+            <textarea formControlName="comment" placeholder="Share your experience" required></textarea>
+            <div *ngIf="reviewForm.get('comment')?.invalid && reviewForm.get('comment')?.touched" class="error-msg">
+              Comment is required
+            </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Image URLs (comma-separated)</label>
-          <input type="text" formControlName="images" placeholder="https://example.com/img1.jpg, https://example.com/img2.jpg">
+          <div class="form-group">
+            <label>Date visited *</label>
+            <input type="date" formControlName="dateVisited" required>
+            <div *ngIf="reviewForm.get('dateVisited')?.invalid && reviewForm.get('dateVisited')?.touched" class="error-msg">
+              Date is required
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Image URLs <span class="optional">optional, comma-separated</span></label>
+            <input type="text" formControlName="images" placeholder="https://example.com/img1.jpg, https://example.com/img2.jpg">
+            <p class="helper-text">You can paste one or more image links.</p>
+          </div>
         </div>
 
         <button type="submit" class="btn-submit" [disabled]="!reviewForm.valid || submittingReview">
-          {{ submittingReview ? 'Submitting...' : 'Submit Review' }}
+          {{ submittingReview ? 'Submitting...' : 'Submit review' }}
         </button>
       </form>
     </div>
