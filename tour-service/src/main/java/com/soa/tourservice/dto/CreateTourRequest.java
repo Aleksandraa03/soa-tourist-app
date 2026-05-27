@@ -1,6 +1,7 @@
 package com.soa.tourservice.dto;
 
 import com.soa.tourservice.model.TourDifficulty;
+import com.soa.tourservice.model.TourDuration;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -21,6 +22,8 @@ public class CreateTourRequest {
 
     @NotNull
     private Long authorId;
+
+    private List<TourDuration> durations;
 
     public CreateTourRequest() {
     }
@@ -63,5 +66,13 @@ public class CreateTourRequest {
 
     public void setAuthorId(Long authorId) {
         this.authorId = authorId;
+    }
+
+    public List<TourDuration> getDurations() {
+        return durations;
+    }
+
+    public void setDurations(List<TourDuration> durations) {
+        this.durations = durations;
     }
 }
