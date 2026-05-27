@@ -21,6 +21,10 @@ export class TourCreateComponent implements OnInit {
 
   authorId = Number(localStorage.getItem('userId')) || 0;
 
+  durations: any[] = [];
+  selectedTransport = 'WALKING';
+  durationMinutes: number | null = null;
+
   tours: Tour[] = [];
   message = '';
   error = '';
@@ -57,7 +61,8 @@ export class TourCreateComponent implements OnInit {
         .split(',')
         .map(tag => tag.trim())
         .filter(tag => tag.length > 0),
-      authorId: this.authorId
+      authorId: this.authorId,
+      durations: this.durations
     };
 
     this.tourService.createTour(request).subscribe({
@@ -103,4 +108,54 @@ export class TourCreateComponent implements OnInit {
 
   this.router.navigate(['/tours', tourId, 'key-points', 'create']);
 }
+
+  publishTour(tourId: string): void {
+    this.tourService.publishTour(tourId).subscribe(() => {
+      this.loadTours();
+    });
+  }
+
+  archiveTour(tourId: string): void {
+    this.tourService.archiveTour(tourId).subscribe(() => {
+      this.loadTours();
+    });
+  }
+
+  addDuration(): void {
+    if (!this.durationMinutes || this.durationMinutes <= 0) {
+      this.error = 'Duration must be greater than 0.';
+      return;
+    }
+
+    this.durations.push({
+      transportType: this.selectedTransport,
+      durationInMinutes: this.durationMinutes
+    });
+
+    this.durationMinutes = null;
+  }
+
+  activateTour(tourId: string): void {
+    this.tourService.activateTour(tourId).subscribe({
+      next: () => {
+        this.message = 'Tour activated successfully.';
+        this.loadTours();
+      },
+      error: () => {
+        this.error = 'Error while activating tour.';
+      }
+    });
+  }
+
+  canPublish(tour: Tour): boolean {
+    return tour.status === 'DRAFT'
+      && !!tour.name
+      && !!tour.description
+      && !!tour.difficulty
+      && !!tour.tags
+      && tour.tags.length > 0
+      && !!tour.durations
+      && tour.durations.length > 0
+      && tour.lengthInKm > 0;
+  }
 }

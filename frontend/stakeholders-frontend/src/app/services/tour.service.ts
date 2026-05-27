@@ -36,4 +36,33 @@ export class TourService {
   createReview(tourId: string, request: CreateReviewRequest): Observable<Review> {
     return this.http.post<Review>(`${this.apiUrl}/${tourId}/reviews`, request);
   }
+
+  publishTour(tourId: string): Observable<Tour> {
+    return this.http.put<Tour>(
+      `${this.apiUrl}/${tourId}/publish`,
+      {}
+    );
+  }
+
+  archiveTour(tourId: string): Observable<Tour> {
+    return this.http.put<Tour>(
+      `${this.apiUrl}/${tourId}/archive`,
+      {}
+    );
+  }
+
+  getPublishedTours(): Observable<Tour[]> {
+    return this.http.get<Tour[]>(`${this.apiUrl}/published`);
+  }
+
+  getPublishedTourById(tourId: string): Observable<Tour> {
+    return this.http.get<Tour>(`${this.apiUrl}/published/${tourId}`);
+  }
+
+  activateTour(tourId: string): Observable<Tour> {
+    return this.http.put<Tour>(
+      `${this.apiUrl}/${tourId}/activate`,
+      {}
+    );
+  }
 }

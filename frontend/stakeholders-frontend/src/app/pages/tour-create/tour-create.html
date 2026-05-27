@@ -27,6 +27,36 @@
         <input type="text" name="tags" [(ngModel)]="tagsText" placeholder="culture, walk, city" />
       </div>
 
+      <div class="form-group">
+        <label>Transport type</label>
+        <select name="selectedTransport" [(ngModel)]="selectedTransport">
+          <option value="WALKING">Walking</option>
+          <option value="BICYCLE">Bicycle</option>
+          <option value="CAR">Car</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Duration in minutes</label>
+        <input
+          type="number"
+          name="durationMinutes"
+          [(ngModel)]="durationMinutes"
+          placeholder="Example: 120"
+        />
+      </div>
+
+      <button type="button" class="secondary-button" (click)="addDuration()">
+        Add duration
+      </button>
+
+      <div *ngIf="durations.length > 0">
+        <p><b>Durations:</b></p>
+        <p *ngFor="let duration of durations">
+          {{ duration.transportType }} - {{ duration.durationInMinutes }} min
+        </p>
+      </div>
+
       <button type="submit">Create Tour</button>
     </form>
 
@@ -44,10 +74,42 @@
       <p><b>Status:</b> {{ tour.status }}</p>
       <p><b>Price:</b> {{ tour.price }}</p>
       <p><b>Tags:</b> {{ tour.tags.join(', ') }}</p>
+      <p><b>Length:</b> {{ tour.lengthInKm | number:'1.1-2' }} km</p>
+      <p *ngIf="tour.durations.length">
+        <b>Durations:</b>
+      </p>
+      <p *ngFor="let duration of tour.durations">
+        {{ duration.transportType }} - {{ duration.durationInMinutes }} min
+      </p>
 
       <button type="button" class="secondary-button" (click)="addKeyPoint(tour.id)">
         Add key point
       </button>
+
+      <button
+        *ngIf="tour.status === 'DRAFT'"
+        [disabled]="!canPublish(tour)"
+        [title]="!canPublish(tour) ? 'Tour must have basic info, at least two key points and one duration.' : ''"
+        (click)="publishTour(tour.id!)">
+        Publish
+      </button>
+
+      <p class="error" *ngIf="tour.status === 'DRAFT' && !canPublish(tour)">
+        To publish this tour, add basic information, at least two key points and one duration.
+      </p>
+
+      <button
+        *ngIf="tour.status === 'PUBLISHED'"
+        (click)="archiveTour(tour.id!)">
+        Archive
+      </button>
+
+      <button
+        *ngIf="tour.status === 'ARCHIVED'"
+        (click)="activateTour(tour.id!)">
+        Activate
+      </button>
+
     </div>
   </section>
 </div>

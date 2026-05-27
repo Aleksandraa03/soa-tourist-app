@@ -24,12 +24,33 @@
         <span *ngFor="let tag of tour.tags" class="tag">{{ tag }}</span>
       </div>
     </div>
+
+    <div *ngIf="tour?.firstKeyPoint as firstKeyPoint" class="first-key-point-box">
+      <span class="section-label">First key point</span>
+
+      <h3>{{ firstKeyPoint.name }}</h3>
+
+      <p>{{ firstKeyPoint.description }}</p>
+
+      <p>
+        <strong>Location:</strong>
+        {{ firstKeyPoint.latitude }},
+        {{ firstKeyPoint.longitude }}
+      </p>
+
+      <img
+        *ngIf="firstKeyPoint.imageUrl"
+        [src]="firstKeyPoint.imageUrl"
+        class="review-img"
+        alt="First key point image"
+      />
+    </div>
+
   </div>
 
   <div class="reviews-section">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">Community feedback</p>
         <h2>Reviews</h2>
       </div>
     </div>

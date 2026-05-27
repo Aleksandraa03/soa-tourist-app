@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package tour;
+
+option go_package = "api-gateway/cmd/proto;tourpb";
+
+service TourRpcService {
+  rpc PublishTour (TourIdRequest) returns (TourRpcResponse);
+  rpc ArchiveTour (TourIdRequest) returns (TourRpcResponse);
+}
+
+message TourIdRequest {
+  string tour_id = 1;
+}
+
+message TourRpcResponse {
+  string id = 1;
+  string name = 2;
+  string status = 3;
+}

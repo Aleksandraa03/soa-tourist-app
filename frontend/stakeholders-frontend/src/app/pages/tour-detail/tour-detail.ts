@@ -53,7 +53,7 @@ export class TourDetailComponent implements OnInit {
   }
 
   loadTourDetail(tourId: string): void {
-    this.tourService.getTourById(tourId).subscribe({
+    this.tourService.getPublishedTourById(tourId).subscribe({
       next: (tour) => {
         this.tour = tour;
         this.cdr.detectChanges();

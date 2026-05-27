@@ -31,7 +31,7 @@ export class TourListComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.tourService.getTours().subscribe({
+    this.tourService.getPublishedTours().subscribe({
       next: (tours) => {
         this.tours = tours;
         this.loading = false;

@@ -2,6 +2,7 @@ package com.soa.tourservice.model;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import java.time.Instant;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ public class Tour {
     public Tour() {
     }
 
-    public Tour(String name, String description, TourDifficulty difficulty, List<String> tags, Long authorId) {
+    public Tour(String name, String description, TourDifficulty difficulty, List<String> tags, Long authorId, List<TourDuration> durations) {
         this.name = name;
         this.description = description;
         this.difficulty = difficulty;
@@ -33,6 +34,7 @@ public class Tour {
         this.authorId = authorId;
         this.status = TourStatus.DRAFT;
         this.price = 0;
+        this.durations = durations != null ? durations : new ArrayList<>();
     }
 
     public String getId() {
@@ -65,6 +67,59 @@ public class Tour {
 
     public Long getAuthorId() {
         return authorId;
+    }
+
+    public void setStatus(TourStatus status) {
+        this.status = status;
+    }
+
+    public Tour publish() {
+        this.status = TourStatus.PUBLISHED;
+        this.publishedAt = Instant.now();
+        this.archivedAt = null;
+        return this;
+    }
+
+    public Tour archive() {
+        this.status = TourStatus.ARCHIVED;
+        this.archivedAt = Instant.now();
+        return this;
+    }
+
+    public Tour activate() {
+        this.status = TourStatus.PUBLISHED;
+        this.publishedAt = Instant.now();
+        this.archivedAt = null;
+        return this;
+    }
+
+    private double lengthInKm;
+    private List<TourDuration> durations = new ArrayList<>();
+    private Instant publishedAt;
+    private Instant archivedAt;
+
+    public double getLengthInKm() {
+        return lengthInKm;
+    }
+
+    public void setLengthInKm(double lengthInKm) {
+        this.lengthInKm = lengthInKm;
+    }
+
+    public List<TourDuration> getDurations() {
+        return durations;
+    }
+
+    public void setDurations(List<TourDuration> durations) {
+        this.durations = durations;
+    }
+
+    public Instant getPublishedAt() {
+        return publishedAt;
+    }
+
+    public Instant getArchivedAt() {
+        return archivedAt;
     }
 }
 

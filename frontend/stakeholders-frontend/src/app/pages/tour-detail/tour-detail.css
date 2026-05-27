@@ -376,3 +376,20 @@
     justify-content: center;
   }
 }
+
+.first-key-point-box {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.first-key-point-box h3 {
+  margin: 8px 0;
+  font-size: 22px;
+  color: #0f172a;
+}
+
+.first-key-point-box p {
+  margin: 6px 0;
+  color: #475569;
+}
