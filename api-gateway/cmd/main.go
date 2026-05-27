@@ -7,6 +7,14 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"context"
+
+	"encoding/json"
+
+	pb "api-gateway/cmd/proto"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 func newReverseProxy(target string, prefixToRemove string) http.Handler {
@@ -111,6 +119,102 @@ func corsMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+func setCorsHeaders(w http.ResponseWriter) {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:4200")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+}
+
+func publishTourHandler(w http.ResponseWriter, r *http.Request) {
+
+	setCorsHeaders(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	tourId := strings.TrimSuffix(
+		strings.TrimPrefix(r.URL.Path, "/api/tours/"),
+		"/publish",
+	)
+
+	conn, err := grpc.Dial(
+		"tour-service:9090",
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+
+	if err != nil {
+		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
+		return
+	}
+
+	defer conn.Close()
+
+	client := pb.NewTourRpcServiceClient(conn)
+
+	resp, err := client.PublishTour(
+		context.Background(),
+		&pb.TourIdRequest{
+			TourId: tourId,
+		},
+	)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	json.NewEncoder(w).Encode(resp)
+}
+
+func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
+
+	setCorsHeaders(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	tourId := strings.TrimSuffix(
+		strings.TrimPrefix(r.URL.Path, "/api/tours/"),
+		"/archive",
+	)
+
+	conn, err := grpc.Dial(
+		"tour-service:9090",
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+
+	if err != nil {
+		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
+		return
+	}
+
+	defer conn.Close()
+
+	client := pb.NewTourRpcServiceClient(conn)
+
+	resp, err := client.ArchiveTour(
+		context.Background(),
+		&pb.TourIdRequest{
+			TourId: tourId,
+		},
+	)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	json.NewEncoder(w).Encode(resp)
+}
+
 func main() {
 	mux := http.NewServeMux()
 
@@ -130,8 +234,22 @@ func main() {
 		"",
 	)
 
+	mux.HandleFunc("/api/tours/", func(w http.ResponseWriter, r *http.Request) {
+
+		if strings.HasSuffix(r.URL.Path, "/publish") && (r.Method == http.MethodPut || r.Method == http.MethodOptions) {
+			publishTourHandler(w, r)
+			return
+		}
+
+		if strings.HasSuffix(r.URL.Path, "/archive") && (r.Method == http.MethodPut || r.Method == http.MethodOptions) {
+			archiveTourHandler(w, r)
+			return
+		}
+
+		toursProxy.ServeHTTP(w, r)
+	})
+
 	mux.Handle("/api/tours", toursProxy)
-	mux.Handle("/api/tours/", toursProxy)
 
 	keyPointsProxy := newReverseProxy(
 		"http://tour-service:8083",

@@ -107,6 +107,7 @@ services:
     container_name: tour-service
     ports:
       - "8083:8083"
+      - "9090:9090"
     environment:
       SPRING_APPLICATION_JSON: '{"spring":{"data":{"mongodb":{"uri":"mongodb://tour-mongo:27017/tour_db"}}}}'
     depends_on:

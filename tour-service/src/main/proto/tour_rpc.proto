@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.soa.tourservice.grpc";
+option java_outer_classname = "TourRpcProto";
+
+package tour;
+
+service TourRpcService {
+  rpc PublishTour (TourIdRequest) returns (TourRpcResponse);
+  rpc ArchiveTour (TourIdRequest) returns (TourRpcResponse);
+}
+
+message TourIdRequest {
+  string tour_id = 1;
+}
+
+message TourRpcResponse {
+  string id = 1;
+  string name = 2;
+  string status = 3;
+}
