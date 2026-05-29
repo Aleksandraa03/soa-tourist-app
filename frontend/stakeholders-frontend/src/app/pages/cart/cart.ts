@@ -29,6 +29,39 @@ export class CartComponent implements OnInit {
     this.loadCart();
   }
 
+  private normalizeCartResponse(raw: any): ShoppingCart {
+    if (!raw) {
+      return { id: '', touristId: 0, items: [], totalPrice: 0 };
+    }
+
+    const items = (raw.items || []).map((it: any) => ({
+      tourId: it.tour_id || it.tourId || '',
+      tourName: it.tour_name || it.tourName || '',
+      price: typeof it.price === 'number' ? it.price : (it.price ? Number(it.price) : 0),
+    }));
+
+    const totalPrice = (raw.total_price !== undefined && raw.total_price !== null) ? raw.total_price : (raw.totalPrice !== undefined ? raw.totalPrice : 0);
+
+    return {
+      id: raw.id || '',
+      touristId: raw.tourist_id ? Number(raw.tourist_id) : (raw.touristId ? Number(raw.touristId) : 0),
+      items,
+      totalPrice,
+      updatedAt: raw.updated_at || raw.updatedAt || undefined,
+    };
+  }
+
+  private normalizeTokensResponse(rawTokens: any): TourPurchaseToken[] {
+    if (!rawTokens) return [];
+    return (rawTokens || []).map((t: any) => ({
+      id: t.id || '',
+      touristId: t.tourist_id ? Number(t.tourist_id) : (t.touristId ? Number(t.touristId) : 0),
+      tourId: t.tour_id || t.tourId || '',
+      tourName: t.tour_name || t.tourName || '',
+      purchasedAt: t.purchased_at || t.purchasedAt || '',
+    }));
+  }
+
   loadCart(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -36,7 +69,7 @@ export class CartComponent implements OnInit {
     try {
       this.purchaseService.getCart().subscribe({
         next: (cart) => {
-          this.cart = cart;
+          this.cart = this.normalizeCartResponse(cart);
           this.loading = false;
           this.cdr.detectChanges();
         },
@@ -57,7 +90,7 @@ export class CartComponent implements OnInit {
     try {
       this.purchaseService.removeFromCart(tourId).subscribe({
         next: (cart) => {
-          this.cart = cart;
+          this.cart = this.normalizeCartResponse(cart);
           this.working = false;
           this.successMessage = 'Item removed from cart.';
           this.cdr.detectChanges();
@@ -82,8 +115,8 @@ export class CartComponent implements OnInit {
     try {
       this.purchaseService.checkout().subscribe({
         next: (response) => {
-          this.cart = response.cart;
-          this.checkoutTokens = response.tokens;
+          this.cart = this.normalizeCartResponse(response.cart);
+          this.checkoutTokens = this.normalizeTokensResponse(response.tokens);
           this.successMessage = 'Checkout completed successfully.';
           this.working = false;
           this.cdr.detectChanges();
