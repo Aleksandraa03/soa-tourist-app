@@ -1,0 +1,56 @@
+<div class="cart-page">
+  <section class="cart-hero">
+    <div>
+      <p class="eyebrow">Shopping cart</p>
+      <h1>Your tour basket</h1>
+      <p class="subtitle">Add published tours here, then checkout to receive purchase tokens.</p>
+    </div>
+    <button type="button" class="secondary-button" (click)="goToTours()">Back to tours</button>
+  </section>
+
+  <div *ngIf="loading" class="state-box">Loading cart...</div>
+  <div *ngIf="errorMessage" class="state-box error">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="state-box success">{{ successMessage }}</div>
+
+  <section *ngIf="!loading && cart" class="cart-card">
+    <div *ngIf="cart.items.length === 0" class="empty-state">
+      <h2>Your cart is empty</h2>
+      <p>Open a published tour and add it to the cart.</p>
+    </div>
+
+    <div *ngIf="cart.items.length > 0" class="cart-list">
+      <div *ngFor="let item of cart.items" class="cart-item">
+        <div>
+          <h3>{{ item.tourName }}</h3>
+          <p class="tour-id">Tour ID: {{ item.tourId }}</p>
+        </div>
+        <div class="item-side">
+          <strong>${{ item.price }}</strong>
+          <button type="button" class="link-button" (click)="removeItem(item.tourId)" [disabled]="working">Remove</button>
+        </div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="total-box">
+          <span>Total</span>
+          <strong>${{ cart.totalPrice }}</strong>
+        </div>
+
+        <button type="button" class="checkout-button" (click)="checkout()" [disabled]="working">
+          {{ working ? 'Processing...' : 'Checkout' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section *ngIf="checkoutTokens.length > 0" class="tokens-card">
+    <h2>Purchase tokens</h2>
+    <p>Each token confirms one purchased tour.</p>
+    <div class="token-list">
+      <div *ngFor="let token of checkoutTokens" class="token-item">
+        <strong>{{ token.tourName }}</strong>
+        <span>{{ token.tourId }}</span>
+      </div>
+    </div>
+  </section>
+</div>

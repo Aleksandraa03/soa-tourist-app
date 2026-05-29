@@ -2,9 +2,11 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { Tour } from '../../models/tour.model';
 import { Review, CreateReviewRequest } from '../../models/review.model';
 import { TourService } from '../../services/tour.service';
+import { PurchaseService } from '../../services/purchase.service';
+import { TourPurchaseView } from '../../models/purchase.model';
+import { KeyPoint } from '../../models/key-point.model';
 
 @Component({
   selector: 'app-tour-detail',
@@ -14,11 +16,15 @@ import { TourService } from '../../services/tour.service';
   styleUrl: './tour-detail.css'
 })
 export class TourDetailComponent implements OnInit {
-  tour: Tour | null = null;
+  tour: TourPurchaseView | null = null;
   reviews: Review[] = [];
   loading = true;
   reviewsLoading = false;
   errorMessage = '';
+  cartMessage = '';
+  addingToCart = false;
+  previewImageIndex = 0;
+  isImageLightboxOpen = false;
   reviewForm: FormGroup;
   submittingReview = false;
   readonly ratingOptions = [
@@ -31,6 +37,7 @@ export class TourDetailComponent implements OnInit {
 
   constructor(
     private tourService: TourService,
+    private purchaseService: PurchaseService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private fb: FormBuilder
@@ -53,7 +60,7 @@ export class TourDetailComponent implements OnInit {
   }
 
   loadTourDetail(tourId: string): void {
-    this.tourService.getPublishedTourById(tourId).subscribe({
+    this.purchaseService.getTourDetails(tourId).subscribe({
       next: (tour) => {
         this.tour = tour;
         this.cdr.detectChanges();
@@ -118,6 +125,73 @@ export class TourDetailComponent implements OnInit {
     });
   }
 
+  addToCart(): void {
+    if (!this.tour || this.addingToCart) {
+      return;
+    }
+
+    this.cartMessage = '';
+    this.addingToCart = true;
+
+    try {
+      this.purchaseService.addToCart(this.tour.id).subscribe({
+        next: () => {
+          this.cartMessage = 'Tour added to cart.';
+          this.addingToCart = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.cartMessage = err?.error?.message || 'Failed to add tour to cart.';
+          this.addingToCart = false;
+          this.cdr.detectChanges();
+        }
+      });
+    } catch {
+      this.cartMessage = 'You must be logged in to add tours to cart.';
+      this.addingToCart = false;
+    }
+  }
+
+  getPreviewImages(): KeyPoint[] {
+    return this.tour?.keyPoints?.filter((keyPoint) => !!keyPoint.imageUrl) ?? [];
+  }
+
+  openImageLightbox(index: number): void {
+    const previewImages = this.getPreviewImages();
+    if (!previewImages.length) {
+      return;
+    }
+
+    this.previewImageIndex = Math.max(0, Math.min(index, previewImages.length - 1));
+    this.isImageLightboxOpen = true;
+  }
+
+  closeImageLightbox(): void {
+    this.isImageLightboxOpen = false;
+  }
+
+  showPreviousImage(): void {
+    const previewImages = this.getPreviewImages();
+    if (!previewImages.length) {
+      return;
+    }
+
+    this.previewImageIndex = (this.previewImageIndex - 1 + previewImages.length) % previewImages.length;
+  }
+
+  showNextImage(): void {
+    const previewImages = this.getPreviewImages();
+    if (!previewImages.length) {
+      return;
+    }
+
+    this.previewImageIndex = (this.previewImageIndex + 1) % previewImages.length;
+  }
+
+  getCurrentPreviewImage(): KeyPoint | undefined {
+    return this.getPreviewImages()[this.previewImageIndex];
+  }
+
   formatDate(dateString: string): string {
     try {
       const date = new Date(dateString);
@@ -134,5 +208,9 @@ export class TourDetailComponent implements OnInit {
   getSelectedRatingLabel(): string {
     const currentRating = Number(this.reviewForm.get('rating')?.value || 5);
     return this.ratingOptions.find(option => option.value === currentRating)?.label ?? '5 - Excellent';
+  }
+
+  isLoggedIn(): boolean {
+    return !!localStorage.getItem('token');
   }
 }

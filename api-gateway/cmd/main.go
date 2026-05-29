@@ -251,6 +251,15 @@ func main() {
 
 	mux.Handle("/api/tours", toursProxy)
 
+	// PURCHASE API
+	purchaseProxy := newReverseProxy(
+		"http://tour-service:8083",
+		"",
+	)
+
+	mux.Handle("/api/purchase", purchaseProxy)
+	mux.Handle("/api/purchase/", purchaseProxy)
+
 	keyPointsProxy := newReverseProxy(
 		"http://tour-service:8083",
 		"",

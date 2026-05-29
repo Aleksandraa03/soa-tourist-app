@@ -1,7 +1,7 @@
 package com.soa.tourservice.service;
 
 import com.soa.tourservice.dto.CreateTourRequest;
-import com.soa.tourservice.dto.TouristTourDetailsDto;
+import com.soa.tourservice.dto.TourPurchaseViewDto;
 import com.soa.tourservice.model.Tour;
 import com.soa.tourservice.model.KeyPoint;
 import com.soa.tourservice.model.TourStatus;
@@ -26,6 +26,7 @@ public class TourService {
 
     public Tour createTour(CreateTourRequest request) {
         List<String> tags = request.getTags();
+        double price = request.getPrice() != null && request.getPrice() > 0 ? request.getPrice() : 10;
 
 
         Tour tour = new Tour(
@@ -34,7 +35,8 @@ public class TourService {
                 request.getDifficulty(),
                 tags,
                 request.getAuthorId(),
-                request.getDurations()
+            request.getDurations(),
+            price
         );
 
         return tourRepository.save(tour);
@@ -106,7 +108,7 @@ public class TourService {
         return tourRepository.findByStatus(TourStatus.PUBLISHED);
     }
 
-    public TouristTourDetailsDto getPublishedTourForTourist(String tourId) {
+    public TourPurchaseViewDto getPublishedTourForTourist(String tourId) {
         Tour tour = tourRepository.findById(tourId)
                 .orElseThrow(() -> new RuntimeException("Tour not found"));
 
@@ -115,10 +117,10 @@ public class TourService {
         }
 
         List<KeyPoint> keyPoints = keyPointRepository.findByTourIdOrderByOrderAsc(tourId);
+        List<KeyPoint> visibleKeyPoints = keyPoints.isEmpty() ? List.of() : List.of(keyPoints.get(0));
+        KeyPoint firstKeyPoint = visibleKeyPoints.isEmpty() ? null : visibleKeyPoints.get(0);
 
-        KeyPoint firstKeyPoint = keyPoints.isEmpty() ? null : keyPoints.get(0);
-
-        return new TouristTourDetailsDto(
+        return new TourPurchaseViewDto(
                 tour.getId(),
                 tour.getName(),
                 tour.getDescription(),
@@ -126,7 +128,9 @@ public class TourService {
                 tour.getTags(),
                 tour.getLengthInKm(),
                 tour.getDurations(),
-                firstKeyPoint
+            firstKeyPoint,
+            visibleKeyPoints,
+            false
         );
     }
 }

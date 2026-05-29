@@ -18,6 +18,7 @@ export class TourCreateComponent implements OnInit {
   description = '';
   difficulty: 'EASY' | 'MEDIUM' | 'HARD' = 'EASY';
   tagsText = '';
+  price = 10;
 
   authorId = Number(localStorage.getItem('userId')) || 0;
 
@@ -57,6 +58,7 @@ export class TourCreateComponent implements OnInit {
       name: this.name.trim(),
       description: this.description.trim(),
       difficulty: this.difficulty,
+      price: this.price,
       tags: this.tagsText
         .split(',')
         .map(tag => tag.trim())
@@ -76,6 +78,7 @@ export class TourCreateComponent implements OnInit {
         this.description = '';
         this.difficulty = 'EASY';
         this.tagsText = '';
+        this.price = 10;
 
         this.cdr.detectChanges();
     },

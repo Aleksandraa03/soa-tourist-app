@@ -23,6 +23,8 @@ public class CreateTourRequest {
     @NotNull
     private Long authorId;
 
+    private Double price;
+
     private List<TourDuration> durations;
 
     public CreateTourRequest() {
@@ -66,6 +68,14 @@ public class CreateTourRequest {
 
     public void setAuthorId(Long authorId) {
         this.authorId = authorId;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
     }
 
     public List<TourDuration> getDurations() {
