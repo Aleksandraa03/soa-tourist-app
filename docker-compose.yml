@@ -174,11 +174,24 @@ services:
     container_name: api_gateway
     ports: 
       - 8000:8000
+    environment:
+      OTEL_EXPORTER_JAEGER_ENDPOINT: http://jaeger:14268/api/traces
     depends_on:
       - blogs-service
       - stakeholders-service
       - tour-service
       - followers-service
+      - jaeger
+    restart: unless-stopped
+    networks: 
+      - soa-network
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.49
+    container_name: jaeger
+    ports:
+      - "16686:16686"
+      - "14268:14268"
     restart: unless-stopped
     networks: 
       - soa-network
