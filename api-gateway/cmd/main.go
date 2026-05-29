@@ -1,21 +1,65 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
-	"context"
-
-	"encoding/json"
-
+ 
 	pb "api-gateway/cmd/proto"
+
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/exporters/jaeger"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/sdk/resource"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+func initTracing() (func(context.Context) error, error) {
+	collectorURL := os.Getenv("OTEL_EXPORTER_JAEGER_ENDPOINT")
+	if collectorURL == "" {
+		collectorURL = "http://jaeger:14268/api/traces"
+	}
+
+	exporter, err := jaeger.New(jaeger.WithCollectorEndpoint(jaeger.WithEndpoint(collectorURL)))
+	if err != nil {
+		return nil, err
+	}
+
+	tp := sdktrace.NewTracerProvider(
+		sdktrace.WithBatcher(exporter),
+		sdktrace.WithResource(resource.NewWithAttributes(
+			semconv.SchemaURL,
+			semconv.ServiceName("api-gateway"),
+		)),
+	)
+
+	otel.SetTracerProvider(tp)
+	otel.SetTextMapPropagator(propagation.TraceContext{})
+
+	return tp.Shutdown, nil
+}
+
+func grpcConn(address string) (*grpc.ClientConn, error) {
+	return grpc.Dial(
+		address,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+	)
+}
 
 func newReverseProxy(target string, prefixToRemove string) http.Handler {
 	targetURL, err := url.Parse(target)
@@ -42,6 +86,9 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 			}
 
 			proxyRequest.Out.Host = targetURL.Host
+
+			// Propagate active trace context to proxied downstream HTTP services.
+			otel.GetTextMapPropagator().Inject(proxyRequest.In.Context(), propagation.HeaderCarrier(proxyRequest.Out.Header))
 
 			log.Printf(
 				"[PROXY] %s %s -> %s%s",
@@ -139,10 +186,7 @@ func publishTourHandler(w http.ResponseWriter, r *http.Request) {
 		"/publish",
 	)
 
-	conn, err := grpc.Dial(
-		"tour-service:9090",
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	conn, err := grpcConn("tour-service:9090")
 
 	if err != nil {
 		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
@@ -154,7 +198,7 @@ func publishTourHandler(w http.ResponseWriter, r *http.Request) {
 	client := pb.NewTourRpcServiceClient(conn)
 
 	resp, err := client.PublishTour(
-		context.Background(),
+		r.Context(),
 		&pb.TourIdRequest{
 			TourId: tourId,
 		},
@@ -184,10 +228,7 @@ func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
 		"/archive",
 	)
 
-	conn, err := grpc.Dial(
-		"tour-service:9090",
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	conn, err := grpcConn("tour-service:9090")
 
 	if err != nil {
 		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
@@ -199,7 +240,7 @@ func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
 	client := pb.NewTourRpcServiceClient(conn)
 
 	resp, err := client.ArchiveTour(
-		context.Background(),
+		r.Context(),
 		&pb.TourIdRequest{
 			TourId: tourId,
 		},
@@ -233,10 +274,7 @@ func addToCartHandler(w http.ResponseWriter, r *http.Request) {
 	touristId := parts[0]
 	tourId := parts[2]
 
-	conn, err := grpc.Dial(
-		"tour-service:9090",
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	conn, err := grpcConn("tour-service:9090")
 	if err != nil {
 		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
 		return
@@ -244,7 +282,7 @@ func addToCartHandler(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	client := pb.NewTourRpcServiceClient(conn)
-	resp, err := client.AddToCart(context.Background(), &pb.AddToCartRequest{
+	resp, err := client.AddToCart(r.Context(), &pb.AddToCartRequest{
 		TouristId: touristId,
 		TourId:    tourId,
 	})
@@ -271,10 +309,7 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := grpc.Dial(
-		"tour-service:9090",
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	conn, err := grpcConn("tour-service:9090")
 	if err != nil {
 		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
 		return
@@ -282,7 +317,7 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	client := pb.NewTourRpcServiceClient(conn)
-	resp, err := client.Checkout(context.Background(), &pb.CheckoutRequest{
+	resp, err := client.Checkout(r.Context(), &pb.CheckoutRequest{
 		TouristId: touristId,
 	})
 	if err != nil {
@@ -295,6 +330,22 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	_, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	shutdownTracing, err := initTracing()
+	if err != nil {
+		log.Fatalf("failed to initialize tracing: %v", err)
+	}
+
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if shutdownErr := shutdownTracing(shutdownCtx); shutdownErr != nil {
+			log.Printf("tracing shutdown error: %v", shutdownErr)
+		}
+	}()
+
 	mux := http.NewServeMux()
 
 	// BLOGS SERVICE
@@ -406,10 +457,10 @@ func main() {
 
 	log.Println("API Gateway running on port 8000")
 
-	err := http.ListenAndServe(
-	":8000",
-	corsMiddleware(loggingMiddleware(mux)),
-)
+	err = http.ListenAndServe(
+		":8000",
+		otelhttp.NewHandler(corsMiddleware(loggingMiddleware(mux)), "api-gateway"),
+	)
 
 	if err != nil {
 		log.Fatal(err)
