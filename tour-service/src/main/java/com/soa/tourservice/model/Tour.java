@@ -27,13 +27,17 @@ public class Tour {
     }
 
     public Tour(String name, String description, TourDifficulty difficulty, List<String> tags, Long authorId, List<TourDuration> durations) {
+        this(name, description, difficulty, tags, authorId, durations, 0);
+    }
+
+    public Tour(String name, String description, TourDifficulty difficulty, List<String> tags, Long authorId, List<TourDuration> durations, double price) {
         this.name = name;
         this.description = description;
         this.difficulty = difficulty;
         this.tags = tags != null ? tags : new ArrayList<>();
         this.authorId = authorId;
         this.status = TourStatus.DRAFT;
-        this.price = 0;
+        this.price = price;
         this.durations = durations != null ? durations : new ArrayList<>();
     }
 
@@ -63,6 +67,10 @@ public class Tour {
 
     public double getPrice() {
         return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
     }
 
     public Long getAuthorId() {

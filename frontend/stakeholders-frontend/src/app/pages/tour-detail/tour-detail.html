@@ -12,10 +12,21 @@
 
       <div class="tour-meta">
         <span class="meta-pill difficulty">Difficulty: {{ tour.difficulty }}</span>
-        <span class="meta-pill status">Status: {{ tour.status }}</span>
-        <span class="meta-pill price" *ngIf="tour.price > 0">Price: ${{ tour.price }}</span>
-        <span class="meta-pill author">Author ID: {{ tour.authorId }}</span>
+        <span class="meta-pill status" [class.purchased]="tour.purchased">{{ tour.purchased ? 'Purchased' : 'Preview' }}</span>
+        <span class="meta-pill price" *ngIf="tour.lengthInKm > 0">Length: {{ tour.lengthInKm | number:'1.1-2' }} km</span>
+        <span class="meta-pill author">Duration options: {{ tour.durations.length }}</span>
       </div>
+    </div>
+
+    <div class="purchase-banner" *ngIf="cartMessage">
+      {{ cartMessage }}
+    </div>
+
+    <div class="purchase-actions">
+      <button type="button" class="buy-button" (click)="addToCart()" [disabled]="addingToCart || !isLoggedIn() || tour.purchased">
+        {{ tour.purchased ? 'Already purchased' : (addingToCart ? 'Adding...' : 'Add to cart') }}
+      </button>
+      <a routerLink="/cart" class="cart-link">Go to cart</a>
     </div>
 
     <div *ngIf="tour.tags && tour.tags.length > 0" class="tags-block">
@@ -25,25 +36,76 @@
       </div>
     </div>
 
-    <div *ngIf="tour?.firstKeyPoint as firstKeyPoint" class="first-key-point-box">
+    <div *ngIf="tour.purchased && tour.keyPoints.length" class="first-key-point-box">
       <span class="section-label">First key point</span>
 
-      <h3>{{ firstKeyPoint.name }}</h3>
+      <div *ngFor="let keyPoint of tour.keyPoints" class="key-point-card">
+        <h3>{{ keyPoint.name }}</h3>
+        <p>{{ keyPoint.description }}</p>
+        <p>
+          <strong>Location:</strong>
+          {{ keyPoint.latitude }},
+          {{ keyPoint.longitude }}
+        </p>
 
-      <p>{{ firstKeyPoint.description }}</p>
+        <img
+          *ngIf="keyPoint.imageUrl"
+          [src]="keyPoint.imageUrl"
+          class="review-img"
+          alt="Key point image"
+        />
+      </div>
+    </div>
 
-      <p>
-        <strong>Location:</strong>
-        {{ firstKeyPoint.latitude }},
-        {{ firstKeyPoint.longitude }}
-      </p>
+    <div *ngIf="!tour.purchased && tour.keyPoints && tour.keyPoints.length" class="first-key-point-box">
+      <span class="section-label">Preview images</span>
 
-      <img
-        *ngIf="firstKeyPoint.imageUrl"
-        [src]="firstKeyPoint.imageUrl"
-        class="review-img"
-        alt="First key point image"
-      />
+      <div class="preview-images">
+        <button
+          type="button"
+          class="preview-image-button"
+          *ngFor="let kp of getPreviewImages(); let i = index"
+          (click)="openImageLightbox(i)"
+        >
+          <img [src]="kp.imageUrl" class="preview-img" [alt]="kp.name || 'Tour image'" />
+          <span class="preview-image-label">{{ kp.name }}</span>
+        </button>
+      </div>
+
+      <div *ngIf="tour.firstKeyPoint as firstKeyPoint" class="first-key-point-summary">
+        <span class="section-label">First key point preview</span>
+
+        <h3>{{ firstKeyPoint.name }}</h3>
+
+        <p>{{ firstKeyPoint.description }}</p>
+
+        <p>
+          <strong>Location:</strong>
+          {{ firstKeyPoint.latitude }},
+          {{ firstKeyPoint.longitude }}
+        </p>
+      </div>
+    </div>
+
+    <div *ngIf="isImageLightboxOpen && getCurrentPreviewImage() as currentPreviewImage" class="lightbox-backdrop" (click)="closeImageLightbox()">
+      <div class="lightbox" (click)="$event.stopPropagation()">
+        <button type="button" class="lightbox-close" (click)="closeImageLightbox()" aria-label="Close image preview">×</button>
+
+        <div class="lightbox-image-wrap">
+          <img [src]="currentPreviewImage.imageUrl" [alt]="currentPreviewImage.name || 'Tour image preview'" class="lightbox-image" />
+        </div>
+
+        <div class="lightbox-caption">
+          <h3>{{ currentPreviewImage.name }}</h3>
+          <p *ngIf="currentPreviewImage.description">{{ currentPreviewImage.description }}</p>
+        </div>
+
+        <div class="lightbox-controls" *ngIf="getPreviewImages().length > 1">
+          <button type="button" class="lightbox-nav" (click)="showPreviousImage()">Previous</button>
+          <span class="lightbox-counter">{{ previewImageIndex + 1 }} / {{ getPreviewImages().length }}</span>
+          <button type="button" class="lightbox-nav" (click)="showNextImage()">Next</button>
+        </div>
+      </div>
     </div>
 
   </div>

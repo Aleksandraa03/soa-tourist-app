@@ -215,6 +215,85 @@ func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
+func addToCartHandler(w http.ResponseWriter, r *http.Request) {
+	setCorsHeaders(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	path := strings.TrimPrefix(r.URL.Path, "/api/purchase/cart/")
+	parts := strings.Split(path, "/")
+	if len(parts) < 3 || parts[1] != "items" {
+		http.Error(w, "invalid add-to-cart path", http.StatusBadRequest)
+		return
+	}
+
+	touristId := parts[0]
+	tourId := parts[2]
+
+	conn, err := grpc.Dial(
+		"tour-service:9090",
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
+		return
+	}
+	defer conn.Close()
+
+	client := pb.NewTourRpcServiceClient(conn)
+	resp, err := client.AddToCart(context.Background(), &pb.AddToCartRequest{
+		TouristId: touristId,
+		TourId:    tourId,
+	})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
+func checkoutHandler(w http.ResponseWriter, r *http.Request) {
+	setCorsHeaders(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	touristId := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/purchase/cart/"), "/checkout")
+	if touristId == "" || strings.Contains(touristId, "/") {
+		http.Error(w, "invalid checkout path", http.StatusBadRequest)
+		return
+	}
+
+	conn, err := grpc.Dial(
+		"tour-service:9090",
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
+		return
+	}
+	defer conn.Close()
+
+	client := pb.NewTourRpcServiceClient(conn)
+	resp, err := client.Checkout(context.Background(), &pb.CheckoutRequest{
+		TouristId: touristId,
+	})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
 func main() {
 	mux := http.NewServeMux()
 
@@ -250,6 +329,29 @@ func main() {
 	})
 
 	mux.Handle("/api/tours", toursProxy)
+
+	// PURCHASE API
+	purchaseProxy := newReverseProxy(
+		"http://tour-service:8083",
+		"",
+	)
+
+	mux.Handle("/api/purchase", purchaseProxy)
+	mux.HandleFunc("/api/purchase/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/purchase/cart/") && r.Method == http.MethodPost {
+			if strings.HasSuffix(r.URL.Path, "/checkout") {
+				checkoutHandler(w, r)
+				return
+			}
+
+			if strings.Contains(r.URL.Path, "/items/") {
+				addToCartHandler(w, r)
+				return
+			}
+		}
+
+		purchaseProxy.ServeHTTP(w, r)
+	})
 
 	keyPointsProxy := newReverseProxy(
 		"http://tour-service:8083",

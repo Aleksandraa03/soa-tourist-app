@@ -1,7 +1,7 @@
 package com.soa.tourservice.controller;
 
 import com.soa.tourservice.dto.CreateTourRequest;
-import com.soa.tourservice.dto.TouristTourDetailsDto;
+import com.soa.tourservice.dto.TourPurchaseViewDto;
 import com.soa.tourservice.model.Tour;
 import com.soa.tourservice.service.TourService;
 import jakarta.validation.Valid;
@@ -34,7 +34,7 @@ public class TourController {
     }
 
     @GetMapping("/published/{tourId}")
-    public TouristTourDetailsDto getPublishedTourForTourist(@PathVariable String tourId) {
+    public TourPurchaseViewDto getPublishedTourForTourist(@PathVariable String tourId) {
         return tourService.getPublishedTourForTourist(tourId);
     }
 
