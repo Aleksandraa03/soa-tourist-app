@@ -12,8 +12,9 @@ import (
 	"strings"
 	"syscall"
 	"time"
- 
+
 	pb "api-gateway/cmd/proto"
+	blogpb "api-gateway/proto/blogpb"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -27,6 +28,22 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+type CreateBlogHttpRequest struct {
+	AuthorID    string                 `json:"authorId"`
+	Title       string                 `json:"title"`
+	Description string                 `json:"description"`
+	Images      []CreateBlogImageInput `json:"images"`
+}
+
+type CreateBlogImageInput struct {
+	Path string `json:"path"`
+}
+
+type ToggleBlogLikeHttpRequest struct {
+	BlogID string `json:"blogId"`
+	UserID string `json:"userId"`
+}
 
 func initTracing() (func(context.Context) error, error) {
 	collectorURL := os.Getenv("OTEL_EXPORTER_JAEGER_ENDPOINT")
@@ -99,16 +116,16 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 			)
 		},
 		ModifyResponse: func(resp *http.Response) error {
-		resp.Header.Del("Access-Control-Allow-Origin")
-		resp.Header.Del("Access-Control-Allow-Methods")
-		resp.Header.Del("Access-Control-Allow-Headers")
-		resp.Header.Del("Access-Control-Allow-Credentials")
+			resp.Header.Del("Access-Control-Allow-Origin")
+			resp.Header.Del("Access-Control-Allow-Methods")
+			resp.Header.Del("Access-Control-Allow-Headers")
+			resp.Header.Del("Access-Control-Allow-Credentials")
 
-		resp.Header.Set("Access-Control-Allow-Origin", "http://localhost:4200")
-		resp.Header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		resp.Header.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			resp.Header.Set("Access-Control-Allow-Origin", "http://localhost:4200")
+			resp.Header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			resp.Header.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
-		return nil
+			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf(
@@ -126,8 +143,6 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 		},
 	}
 }
-
-
 
 func loggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -150,7 +165,6 @@ func loggingMiddleware(next http.Handler) http.Handler {
 		)
 	})
 }
-
 
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -329,6 +343,108 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
+// Blog service grpc connection
+func newBlogsGrpcClient() (blogpb.BlogRpcServiceClient, *grpc.ClientConn, error) {
+	conn, err := grpcConn("blogs-service:50054")
+	if err != nil {
+		return nil, nil, err
+	}
+
+	client := blogpb.NewBlogRpcServiceClient(conn)
+	return client, conn, nil
+}
+
+// Blog handler
+func createBlogGrpcHandler(writer http.ResponseWriter, request *http.Request) {
+	setCorsHeaders(writer)
+
+	if request.Method == http.MethodOptions {
+		writer.WriteHeader(http.StatusOK)
+		return
+	}
+
+	var body CreateBlogHttpRequest
+
+	if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+		http.Error(writer, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	client, conn, err := newBlogsGrpcClient()
+	if err != nil {
+		http.Error(writer, "Could not connect to blogs gRPC service", http.StatusServiceUnavailable)
+		return
+	}
+	defer conn.Close()
+
+	images := make([]*blogpb.BlogImageRequest, 0, len(body.Images))
+	for _, image := range body.Images {
+		images = append(images, &blogpb.BlogImageRequest{
+			Path: image.Path,
+		})
+	}
+
+	ctx, cancel := context.WithTimeout(request.Context(), 5*time.Second)
+	defer cancel()
+
+	response, err := client.CreateBlog(ctx, &blogpb.CreateBlogRequest{
+		AuthorId:    body.AuthorID,
+		Title:       body.Title,
+		Description: body.Description,
+		Images:      images,
+	})
+
+	if err != nil {
+		http.Error(writer, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	writer.Header().Set("Content-Type", "application/json")
+	writer.WriteHeader(http.StatusCreated)
+	json.NewEncoder(writer).Encode(response)
+}
+
+// Blog handler
+func toggleBlogLikeGrpcHandler(writer http.ResponseWriter, request *http.Request) {
+	setCorsHeaders(writer)
+
+	if request.Method == http.MethodOptions {
+		writer.WriteHeader(http.StatusOK)
+		return
+	}
+
+	var body ToggleBlogLikeHttpRequest
+
+	if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+		http.Error(writer, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	client, conn, err := newBlogsGrpcClient()
+	if err != nil {
+		http.Error(writer, "Could not connect to blogs gRPC service", http.StatusServiceUnavailable)
+		return
+	}
+	defer conn.Close()
+
+	ctx, cancel := context.WithTimeout(request.Context(), 5*time.Second)
+	defer cancel()
+
+	response, err := client.ToggleBlogLike(ctx, &blogpb.ToggleBlogLikeRequest{
+		BlogId: body.BlogID,
+		UserId: body.UserID,
+	})
+
+	if err != nil {
+		http.Error(writer, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	writer.Header().Set("Content-Type", "application/json")
+	writer.WriteHeader(http.StatusOK)
+	json.NewEncoder(writer).Encode(response)
+}
+
 func main() {
 	_, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -348,14 +464,31 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	// BLOGS SERVICE
-		blogsProxy := newReverseProxy(
+	// BLOGS SERVICE - REST proxy
+	blogsProxy := newReverseProxy(
 		"http://blogs-service:8080",
 		"/api",
+	)
 
-)
+	// BLOGS SERVICE - gRPC handlers
+	mux.HandleFunc("/api/blogs", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost || r.Method == http.MethodOptions {
+			createBlogGrpcHandler(w, r)
+			return
+		}
 
-	mux.Handle("/api/blogs", blogsProxy)
+		blogsProxy.ServeHTTP(w, r)
+	})
+
+	mux.HandleFunc("/api/blogs/like", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost || r.Method == http.MethodOptions {
+			toggleBlogLikeGrpcHandler(w, r)
+			return
+		}
+
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+	})
+
 	mux.Handle("/api/blogs/", blogsProxy)
 
 	// TOUR SERVICE
@@ -437,7 +570,6 @@ func main() {
 	mux.Handle("/stakeholders/profile", profileProxy)
 	mux.Handle("/stakeholders/profile/", profileProxy)
 
-	
 	followersProxy := newReverseProxy(
 		"http://followers-service:3004",
 		"",
@@ -445,7 +577,6 @@ func main() {
 
 	mux.Handle("/api/followers", followersProxy)
 	mux.Handle("/api/followers/", followersProxy)
-
 
 	// HEALTH CHECK
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -465,7 +596,4 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-
-	
 }
