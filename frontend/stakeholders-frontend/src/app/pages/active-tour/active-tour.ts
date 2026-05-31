@@ -334,4 +334,15 @@ formatDate(value: string | null | undefined): string {
     second: '2-digit'
   });
 }
+
+    canCompleteTour(): boolean {
+
+  const totalKeyPoints = this.keyPoints?.length || 0;
+
+  const completedKeyPoints =
+    this.execution?.completedKeyPoints?.length || 0;
+
+  return totalKeyPoints > 0
+    && completedKeyPoints === totalKeyPoints;
+}
 }

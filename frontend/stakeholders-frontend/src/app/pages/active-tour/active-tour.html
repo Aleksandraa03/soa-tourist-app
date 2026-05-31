@@ -67,13 +67,33 @@
     <div id="activeTourMap" class="active-tour-map"></div>
 
     <div class="actions" *ngIf="execution.status === 'ACTIVE'">
-      <button class="complete-button" type="button" (click)="completeTour()">
-        Complete tour
-      </button>
 
-      <button class="abandon-button" type="button" (click)="abandonTour()">
-        Abandon tour
-      </button>
-    </div>
+  <div class="complete-wrapper">
+
+    <button
+      class="complete-button"
+      (click)="completeTour()"
+      [disabled]="!canCompleteTour()">
+
+      Complete Tour
+
+    </button>
+
+    <p *ngIf="!canCompleteTour()" class="complete-hint">
+      Complete all key points first.
+    </p>
+
+  </div>
+
+  <button
+    class="abandon-button"
+    type="button"
+    (click)="abandonTour()">
+
+    Abandon tour
+
+  </button>
+
+</div>
   </div>
 </div>
