@@ -1,7 +1,8 @@
 <div class="tour-list-container">
-  <h2>Tours</h2>
+  <h2>Available tours</h2>
+  <p class="subtitle">Only published tours are shown here for purchase.</p>
 
-  <div *ngIf="loading" class="loading">Loading tours...</div>
+  <div *ngIf="loading" class="loading">Loading available tours...</div>
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
   <div *ngIf="!loading && tours.length === 0" class="no-tours">

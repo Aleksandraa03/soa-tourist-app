@@ -52,7 +52,19 @@
         <span>Completed key points</span>
         <strong>{{ execution.completedKeyPoints?.length || 0 }}</strong>
       </div>
+
+      <div class="info-item" *ngIf="execution.completedAt">
+        <span>Completed at</span>
+        <strong>{{ formatDate(execution.completedAt) }}</strong>
+      </div>
+
+      <div class="info-item" *ngIf="execution.abandonedAt">
+        <span>Abandoned at</span>
+        <strong>{{ formatDate(execution.abandonedAt) }}</strong>
+      </div>
     </div>
+
+    <div id="activeTourMap" class="active-tour-map"></div>
 
     <div class="actions" *ngIf="execution.status === 'ACTIVE'">
       <button class="complete-button" type="button" (click)="completeTour()">

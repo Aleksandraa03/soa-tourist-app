@@ -7,6 +7,7 @@ import { TourService } from '../../services/tour.service';
 import { PurchaseService } from '../../services/purchase.service';
 import { TourPurchaseView } from '../../models/purchase.model';
 import { KeyPoint } from '../../models/key-point.model';
+import { ProfileService } from '../../services/profile.service';
 
 
 @Component({
@@ -42,7 +43,8 @@ export class TourDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
+    private profileService: ProfileService
   ) {
     this.reviewForm = this.fb.group({
       touristName: ['', Validators.required],
@@ -228,22 +230,32 @@ export class TourDetailComponent implements OnInit {
     return;
   }
 
-  const latitude = 45.2671;
-  const longitude = 19.8335;
+  const userId = Number(touristId);
 
-  this.tourService.startTourExecution(
-    touristId,
-    this.tour.id,
-    latitude,
-    longitude
-  ).subscribe({
-    next: (execution) => {
-      this.router.navigate(['/active-tour', execution.id]);
-    },
-    error: () => {
-      this.errorMessage = 'Failed to start tour.';
-      this.cdr.detectChanges();
-    }
-  });
+  this.profileService.getPosition(userId)
+    .subscribe({
+      next: (position) => {
+        this.tourService.startTourExecution(
+          touristId,
+          this.tour!.id,
+          position.latitude,
+          position.longitude
+        ).subscribe({
+          next: (execution) => {
+            this.router.navigate(['/active-tour', execution.id]);
+          },
+
+          error: () => {
+            this.errorMessage = 'Failed to start tour.';
+            this.cdr.detectChanges();
+          }
+        });
+      },
+
+      error: () => {
+        this.errorMessage = 'Please set your position in Position Simulator first.';
+        this.cdr.detectChanges();
+      }
+    });
 }
 }

@@ -120,7 +120,9 @@ public class PurchaseService {
                 tour.getDurations(),
                 firstKeyPoint,
                 visibleKeyPoints,
-                purchased
+                purchased,
+                tour.getStatus(),
+                tour.getPrice()
         );
     }
 
@@ -149,5 +151,43 @@ public class PurchaseService {
             totalPrice += item.getPrice();
         }
         cart.setTotalPrice(totalPrice);
+    }
+
+    public List<TourPurchaseViewDto> getPurchasedTours(Long touristId) {
+        List<TourPurchaseToken> tokens =
+                tourPurchaseTokenRepository.findByTouristId(touristId);
+
+        return tokens.stream()
+                .map(token -> tourRepository.findById(token.getTourId())
+                        .orElse(null))
+                .filter(tour -> tour != null)
+                .filter(tour ->
+                        tour.getStatus() == TourStatus.PUBLISHED ||
+                                tour.getStatus() == TourStatus.ARCHIVED
+                )
+                .map(tour -> getTourDetailsForPurchasedTour(touristId, tour))
+                .collect(Collectors.toList());
+    }
+
+    private TourPurchaseViewDto getTourDetailsForPurchasedTour(Long touristId, Tour tour) {
+        List<KeyPoint> keyPoints =
+                keyPointRepository.findByTourIdOrderByOrderAsc(tour.getId());
+
+        KeyPoint firstKeyPoint = keyPoints.isEmpty() ? null : keyPoints.get(0);
+
+        return new TourPurchaseViewDto(
+                tour.getId(),
+                tour.getName(),
+                tour.getDescription(),
+                tour.getDifficulty(),
+                tour.getTags(),
+                tour.getLengthInKm(),
+                tour.getDurations(),
+                firstKeyPoint,
+                keyPoints,
+                true,
+                tour.getStatus(),
+                tour.getPrice()
+        );
     }
 }

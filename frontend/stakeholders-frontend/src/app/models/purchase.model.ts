@@ -34,6 +34,8 @@ export interface TourPurchaseView {
   description: string;
   difficulty: 'EASY' | 'MEDIUM' | 'HARD';
   tags: string[];
+  status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  price: number;
   lengthInKm: number;
   durations: TourDuration[];
   firstKeyPoint?: KeyPoint;

@@ -1,0 +1,43 @@
+<div class="my-tours-container">
+  <section class="hero">
+    <h2>My tours</h2>
+    <p>Only purchased tours are shown here. You can start both published and archived tours.</p>
+  </section>
+
+  <div *ngIf="loading" class="state-box">Loading purchased tours...</div>
+  <div *ngIf="errorMessage" class="state-box error">{{ errorMessage }}</div>
+
+  <div *ngIf="!loading && tours.length === 0" class="state-box empty">
+    <h3>No purchased tours found.</h3>
+    <p>Purchase a published tour first, then it will appear here.</p>
+  </div>
+
+  <div *ngIf="!loading && tours.length > 0" class="tours-grid">
+    <div *ngFor="let tour of tours" class="tour-card">
+      <div class="tour-card-header">
+        <div>
+          <h3>{{ tour.name }}</h3>
+          <p class="tour-subtitle">{{ tour.description }}</p>
+        </div>
+        <span class="status-badge">Status: {{ getStatusLabel(tour) }}</span>
+      </div>
+
+      <div class="tour-details">
+        <span class="difficulty">{{ tour.difficulty }}</span>
+        <span class="price">${{ tour.price }}</span>
+      </div>
+
+      <div class="tour-actions">
+        <button
+          type="button"
+          class="start-button"
+          (click)="startTour(tour)"
+          [disabled]="startLoadingId === tour.id"
+        >
+          {{ startLoadingId === tour.id ? 'Starting...' : 'Start tour' }}
+        </button>
+        <a [routerLink]="['/tours', tour.id]" class="details-link">View details</a>
+      </div>
+    </div>
+  </div>
+</div>

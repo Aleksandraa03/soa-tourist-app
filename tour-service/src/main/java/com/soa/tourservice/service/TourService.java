@@ -128,9 +128,11 @@ public class TourService {
                 tour.getTags(),
                 tour.getLengthInKm(),
                 tour.getDurations(),
-            firstKeyPoint,
-            visibleKeyPoints,
-            false
+                firstKeyPoint,
+                visibleKeyPoints,
+                false,
+                tour.getStatus(),
+                tour.getPrice()
         );
     }
 }
