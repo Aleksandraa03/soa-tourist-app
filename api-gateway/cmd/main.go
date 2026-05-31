@@ -518,6 +518,11 @@ func main() {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 	})
 
+	tourExecutionsProxy := newReverseProxy(
+	"http://tour-service:8083",
+	"",
+)
+
 	mux.HandleFunc("/api/tour-executions/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/check-key-point") &&
 			(r.Method == http.MethodPost || r.Method == http.MethodOptions) {
@@ -525,7 +530,7 @@ func main() {
 			return
 		}
 
-		http.Error(w, "not found", http.StatusNotFound)
+		tourExecutionsProxy.ServeHTTP(w, r)
 	})
 
 	// STAKEHOLDERS SERVICE

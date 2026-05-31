@@ -9,7 +9,10 @@ import { Review, CreateReviewRequest } from '../models/review.model';
   providedIn: 'root'
 })
 export class TourService {
+
   private apiUrl = 'http://localhost:8000/api/tours';
+  private executionUrl = 'http://localhost:8000/api/tour-executions';
+  
 
   constructor(private http: HttpClient) {}
 
@@ -63,6 +66,61 @@ export class TourService {
     return this.http.put<Tour>(
       `${this.apiUrl}/${tourId}/activate`,
       {}
+    );
+  }
+
+  startTourExecution(
+    touristId: string,
+    tourId: string,
+    latitude: number,
+    longitude: number
+  ): Observable<any> {
+
+    return this.http.post(
+      `${this.executionUrl}/start`,
+      {
+        touristId,
+        tourId,
+        latitude,
+        longitude
+      }
+    );
+  }
+
+  checkKeyPointReached(
+    executionId: string,
+    latitude: number,
+    longitude: number
+  ): Observable<any> {
+
+    return this.http.post(
+      `${this.executionUrl}/${executionId}/check-key-point`,
+      {
+        latitude,
+        longitude
+      }
+    );
+  }
+
+  completeTourExecution(executionId: string): Observable<any> {
+
+  return this.http.post(
+    `${this.executionUrl}/${executionId}/complete`,
+    {}
+  );
+}
+
+abandonTourExecution(executionId: string): Observable<any> {
+
+  return this.http.post(
+    `${this.executionUrl}/${executionId}/abandon`,
+    {}
+  );
+}
+
+  getTourExecution(executionId: string): Observable<any> {
+    return this.http.get(
+      `${this.executionUrl}/${executionId}`
     );
   }
 }

@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute,Router, RouterModule } from '@angular/router';
 import { Review, CreateReviewRequest } from '../../models/review.model';
 import { TourService } from '../../services/tour.service';
 import { PurchaseService } from '../../services/purchase.service';
 import { TourPurchaseView } from '../../models/purchase.model';
 import { KeyPoint } from '../../models/key-point.model';
+
 
 @Component({
   selector: 'app-tour-detail',
@@ -40,7 +41,8 @@ export class TourDetailComponent implements OnInit {
     private purchaseService: PurchaseService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private router: Router
   ) {
     this.reviewForm = this.fb.group({
       touristName: ['', Validators.required],
@@ -213,4 +215,35 @@ export class TourDetailComponent implements OnInit {
   isLoggedIn(): boolean {
     return !!localStorage.getItem('token');
   }
+
+  startTour(): void {
+  if (!this.tour) {
+    return;
+  }
+
+  const touristId = localStorage.getItem('userId');
+
+  if (!touristId) {
+    this.errorMessage = 'User is not logged in.';
+    return;
+  }
+
+  const latitude = 45.2671;
+  const longitude = 19.8335;
+
+  this.tourService.startTourExecution(
+    touristId,
+    this.tour.id,
+    latitude,
+    longitude
+  ).subscribe({
+    next: (execution) => {
+      this.router.navigate(['/active-tour', execution.id]);
+    },
+    error: () => {
+      this.errorMessage = 'Failed to start tour.';
+      this.cdr.detectChanges();
+    }
+  });
+}
 }
