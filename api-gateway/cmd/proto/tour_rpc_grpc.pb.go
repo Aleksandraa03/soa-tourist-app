@@ -19,10 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	TourRpcService_PublishTour_FullMethodName = "/tour.TourRpcService/PublishTour"
-	TourRpcService_ArchiveTour_FullMethodName = "/tour.TourRpcService/ArchiveTour"
-	TourRpcService_AddToCart_FullMethodName   = "/tour.TourRpcService/AddToCart"
-	TourRpcService_Checkout_FullMethodName    = "/tour.TourRpcService/Checkout"
+	TourRpcService_PublishTour_FullMethodName          = "/tour.TourRpcService/PublishTour"
+	TourRpcService_ArchiveTour_FullMethodName          = "/tour.TourRpcService/ArchiveTour"
+	TourRpcService_AddToCart_FullMethodName            = "/tour.TourRpcService/AddToCart"
+	TourRpcService_Checkout_FullMethodName             = "/tour.TourRpcService/Checkout"
+	TourRpcService_StartTourExecution_FullMethodName   = "/tour.TourRpcService/StartTourExecution"
+	TourRpcService_CheckKeyPointReached_FullMethodName = "/tour.TourRpcService/CheckKeyPointReached"
 )
 
 // TourRpcServiceClient is the client API for TourRpcService service.
@@ -33,6 +35,8 @@ type TourRpcServiceClient interface {
 	ArchiveTour(ctx context.Context, in *TourIdRequest, opts ...grpc.CallOption) (*TourRpcResponse, error)
 	AddToCart(ctx context.Context, in *AddToCartRequest, opts ...grpc.CallOption) (*ShoppingCartResponse, error)
 	Checkout(ctx context.Context, in *CheckoutRequest, opts ...grpc.CallOption) (*CheckoutResponse, error)
+	StartTourExecution(ctx context.Context, in *StartTourExecutionRequest, opts ...grpc.CallOption) (*TourExecutionResponse, error)
+	CheckKeyPointReached(ctx context.Context, in *CheckKeyPointReachedRequest, opts ...grpc.CallOption) (*CheckKeyPointReachedResponse, error)
 }
 
 type tourRpcServiceClient struct {
@@ -83,6 +87,26 @@ func (c *tourRpcServiceClient) Checkout(ctx context.Context, in *CheckoutRequest
 	return out, nil
 }
 
+func (c *tourRpcServiceClient) StartTourExecution(ctx context.Context, in *StartTourExecutionRequest, opts ...grpc.CallOption) (*TourExecutionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TourExecutionResponse)
+	err := c.cc.Invoke(ctx, TourRpcService_StartTourExecution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tourRpcServiceClient) CheckKeyPointReached(ctx context.Context, in *CheckKeyPointReachedRequest, opts ...grpc.CallOption) (*CheckKeyPointReachedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckKeyPointReachedResponse)
+	err := c.cc.Invoke(ctx, TourRpcService_CheckKeyPointReached_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TourRpcServiceServer is the server API for TourRpcService service.
 // All implementations must embed UnimplementedTourRpcServiceServer
 // for forward compatibility.
@@ -91,6 +115,8 @@ type TourRpcServiceServer interface {
 	ArchiveTour(context.Context, *TourIdRequest) (*TourRpcResponse, error)
 	AddToCart(context.Context, *AddToCartRequest) (*ShoppingCartResponse, error)
 	Checkout(context.Context, *CheckoutRequest) (*CheckoutResponse, error)
+	StartTourExecution(context.Context, *StartTourExecutionRequest) (*TourExecutionResponse, error)
+	CheckKeyPointReached(context.Context, *CheckKeyPointReachedRequest) (*CheckKeyPointReachedResponse, error)
 	mustEmbedUnimplementedTourRpcServiceServer()
 }
 
@@ -112,6 +138,12 @@ func (UnimplementedTourRpcServiceServer) AddToCart(context.Context, *AddToCartRe
 }
 func (UnimplementedTourRpcServiceServer) Checkout(context.Context, *CheckoutRequest) (*CheckoutResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Checkout not implemented")
+}
+func (UnimplementedTourRpcServiceServer) StartTourExecution(context.Context, *StartTourExecutionRequest) (*TourExecutionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartTourExecution not implemented")
+}
+func (UnimplementedTourRpcServiceServer) CheckKeyPointReached(context.Context, *CheckKeyPointReachedRequest) (*CheckKeyPointReachedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckKeyPointReached not implemented")
 }
 func (UnimplementedTourRpcServiceServer) mustEmbedUnimplementedTourRpcServiceServer() {}
 func (UnimplementedTourRpcServiceServer) testEmbeddedByValue()                        {}
@@ -206,6 +238,42 @@ func _TourRpcService_Checkout_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TourRpcService_StartTourExecution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartTourExecutionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TourRpcServiceServer).StartTourExecution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TourRpcService_StartTourExecution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TourRpcServiceServer).StartTourExecution(ctx, req.(*StartTourExecutionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TourRpcService_CheckKeyPointReached_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckKeyPointReachedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TourRpcServiceServer).CheckKeyPointReached(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TourRpcService_CheckKeyPointReached_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TourRpcServiceServer).CheckKeyPointReached(ctx, req.(*CheckKeyPointReachedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // TourRpcService_ServiceDesc is the grpc.ServiceDesc for TourRpcService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +296,14 @@ var TourRpcService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Checkout",
 			Handler:    _TourRpcService_Checkout_Handler,
+		},
+		{
+			MethodName: "StartTourExecution",
+			Handler:    _TourRpcService_StartTourExecution_Handler,
+		},
+		{
+			MethodName: "CheckKeyPointReached",
+			Handler:    _TourRpcService_CheckKeyPointReached_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
