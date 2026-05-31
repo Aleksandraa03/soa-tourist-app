@@ -5,9 +5,15 @@
 }
 
 .tour-list-container h2 {
-  margin-bottom: 20px;
+  margin-bottom: 8px;
   font-size: 28px;
   color: #333;
+}
+
+.subtitle {
+  margin: 0 0 20px;
+  color: #555;
+  font-size: 14px;
 }
 
 .loading, .error, .no-tours {

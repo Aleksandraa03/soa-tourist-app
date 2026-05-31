@@ -20,9 +20,22 @@ export class PurchaseService {
     return this.http.get<TourPurchaseView>(`${this.apiUrl}/tours/${tourId}`, options);
   }
 
+  getPurchasedTours(): Observable<TourPurchaseView[]> {
+    return this.http.get<TourPurchaseView[]>(`${this.apiUrl}/tours`, {
+      params: new HttpParams().set('touristId', this.requireTouristId())
+    });
+  }
+
+  getPurchasedAndArchivedTours(): Observable<TourPurchaseView[]> {
+  return this.http.get<TourPurchaseView[]>(
+    `${this.apiUrl}/tourist/${this.requireTouristId()}/tours`
+  );
+}
   getCart(): Observable<ShoppingCart> {
     return this.http.get<ShoppingCart>(`${this.apiUrl}/cart/${this.requireTouristId()}`);
   }
+
+  
 
   addToCart(tourId: string): Observable<ShoppingCart> {
     return this.http.post<ShoppingCart>(`${this.apiUrl}/cart/${this.requireTouristId()}/items/${tourId}`, {});

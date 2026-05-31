@@ -3,6 +3,7 @@ package com.soa.tourservice.dto;
 import com.soa.tourservice.model.KeyPoint;
 import com.soa.tourservice.model.TourDifficulty;
 import com.soa.tourservice.model.TourDuration;
+import com.soa.tourservice.model.TourStatus;
 
 import java.util.List;
 
@@ -18,10 +19,12 @@ public class TourPurchaseViewDto {
     private KeyPoint firstKeyPoint;
     private List<KeyPoint> keyPoints;
     private boolean purchased;
+    private TourStatus status;
+    private double price;
 
     public TourPurchaseViewDto(String id, String name, String description, TourDifficulty difficulty,
                                List<String> tags, double lengthInKm, List<TourDuration> durations,
-                               KeyPoint firstKeyPoint, List<KeyPoint> keyPoints, boolean purchased) {
+                               KeyPoint firstKeyPoint, List<KeyPoint> keyPoints, boolean purchased,TourStatus status,double price) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -32,6 +35,8 @@ public class TourPurchaseViewDto {
         this.firstKeyPoint = firstKeyPoint;
         this.keyPoints = keyPoints;
         this.purchased = purchased;
+        this.status = status;
+        this.price = price;
     }
 
     public String getId() {
@@ -72,5 +77,14 @@ public class TourPurchaseViewDto {
 
     public boolean isPurchased() {
         return purchased;
+    }
+
+    public TourStatus getStatus() {
+        return status;
+
+    }
+
+    public double getPrice() {
+        return price;
     }
 }

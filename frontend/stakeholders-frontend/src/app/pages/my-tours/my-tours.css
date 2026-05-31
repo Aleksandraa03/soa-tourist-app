@@ -1,0 +1,150 @@
+.my-tours-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero {
+  margin-bottom: 24px;
+}
+
+.hero h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  color: #222;
+}
+
+.hero p {
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+}
+
+.state-box {
+  padding: 20px;
+  border-radius: 8px;
+  background-color: #f7f7f7;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.state-box.error {
+  background-color: #ffebee;
+  color: #d32f2f;
+}
+
+.state-box.empty {
+  background-color: #e3f2fd;
+  color: #0d47a1;
+}
+
+.tours-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.tour-card {
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.tour-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.tour-card-header h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #222;
+}
+
+.tour-subtitle {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tour-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.difficulty,
+.price {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.difficulty {
+  background-color: #e3f2fd;
+  color: #1565c0;
+}
+
+.price {
+  background-color: #f3e5f5;
+  color: #6a1b9a;
+}
+
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.start-button,
+.details-link {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.start-button {
+  background-color: #1976d2;
+  color: white;
+}
+
+.start-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.details-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f5f5;
+  color: #333;
+  text-decoration: none;
+}
+
+.details-link:hover {
+  background-color: #e0e0e0;
+}

@@ -115,6 +115,24 @@
   flex-wrap: wrap;
 }
 
+.tour-note,
+.archive-note {
+  width: 100%;
+  font-size: 14px;
+  color: #334155;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  margin-top: 8px;
+}
+
+.archive-note {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
 .buy-button,
 .cart-link {
   display: inline-flex;
