@@ -34,7 +34,7 @@ func (s *BlogGrpcServer) CreateBlog(ctx context.Context, req *blogpb.CreateBlogR
 		})
 	}
 
-	if err := s.BlogService.CreateBlog(blog); err != nil {
+	if err := s.BlogService.CreateBlogSaga(blog); err != nil {
 		return nil, err
 	}
 

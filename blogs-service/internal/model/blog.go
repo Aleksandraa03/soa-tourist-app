@@ -7,11 +7,20 @@ import (
 	"gorm.io/gorm"
 )
 
+type BlogStatus string
+
+const (
+	BlogStatusPending   BlogStatus = "PENDING"
+	BlogStatusPublished BlogStatus = "PUBLISHED"
+	BlogStatusFailed    BlogStatus = "FAILED"
+)
+
 type Blog struct {
 	ID          uuid.UUID   `json:"id" gorm:"type:uuid;primaryKey"`
 	AuthorID    string      `json:"authorId" gorm:"type:varchar(64);not null;index"`
 	Title       string      `json:"title" gorm:"not null;type:varchar(255)"`
 	Description string      `json:"description" gorm:"not null;type:text"`
+	Status      BlogStatus  `json:"status" gorm:"type:varchar(20);not null;default:'PENDING'"`
 	CreatedAt   time.Time   `json:"createdAt"`
 	Images      []BlogImage `json:"images,omitempty" gorm:"foreignKey:BlogID;constraint:OnDelete:CASCADE;"`
 	Comments    []Comment   `json:"comments,omitempty" gorm:"foreignKey:BlogID;constraint:OnDelete:CASCADE;"`

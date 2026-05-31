@@ -71,7 +71,7 @@ func initTracing() (func(context.Context) error, error) {
 }
 
 func grpcConn(address string) (*grpc.ClientConn, error) {
-	return grpc.Dial(
+	return grpc.NewClient(
 		address,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),

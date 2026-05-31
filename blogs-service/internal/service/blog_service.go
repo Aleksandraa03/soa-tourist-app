@@ -3,6 +3,7 @@ package service
 import (
 	"api_service/internal/model"
 	"api_service/internal/repo"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,24 +15,15 @@ import (
 )
 
 type BlogService struct {
-	BlogRepository *repo.BlogRepository
+	BlogRepository   *repo.BlogRepository
 	FollowersBaseURL string
 }
 
+/*
+Updated CreateBlog method to use SAGA method
+*/
 func (service *BlogService) CreateBlog(blog *model.Blog) error {
-	if strings.TrimSpace(blog.AuthorID) == "" {
-		return errors.New("author id is required")
-	}
-
-	if strings.TrimSpace(blog.Title) == "" {
-		return errors.New("blog title is required")
-	}
-
-	if strings.TrimSpace(blog.Description) == "" {
-		return errors.New("blog description is required")
-	}
-
-	return service.BlogRepository.CreateBlog(blog)
+	return service.CreateBlogSaga(blog)
 }
 
 func (service *BlogService) GetAllBlogs(viewerID string) ([]model.Blog, error) {
@@ -140,4 +132,70 @@ func (service *BlogService) isFollowing(viewerID, authorID string) (bool, error)
 	}
 
 	return payload.IsFollowing, nil
+}
+
+/*
+SAGA method
+*/
+func (service *BlogService) CreateBlogSaga(blog *model.Blog) error {
+	if strings.TrimSpace(blog.AuthorID) == "" {
+		return errors.New("author id is required")
+	}
+
+	if strings.TrimSpace(blog.Title) == "" {
+		return errors.New("blog title is required")
+	}
+
+	if strings.TrimSpace(blog.Description) == "" {
+		return errors.New("blog description is required")
+	}
+
+	blog.Status = model.BlogStatusPending
+
+	if err := service.BlogRepository.CreateBlog(blog); err != nil {
+		return err
+	}
+
+	if err := service.registerAuthorInFollowersService(blog.AuthorID); err != nil {
+		_ = service.BlogRepository.UpdateStatus(blog.ID, model.BlogStatusFailed)
+		return fmt.Errorf("create blog saga failed: %w", err)
+	}
+
+	if err := service.BlogRepository.UpdateStatus(blog.ID, model.BlogStatusPublished); err != nil {
+		return err
+	}
+
+	blog.Status = model.BlogStatusPublished
+	return nil
+}
+
+func (service *BlogService) registerAuthorInFollowersService(authorID string) error {
+	baseURL := strings.TrimRight(service.FollowersBaseURL, "/")
+	if baseURL == "" {
+		return errors.New("followers service url is required")
+	}
+
+	body := map[string]string{
+		"id": authorID,
+	}
+
+	payload, err := json.Marshal(body)
+	if err != nil {
+		return err
+	}
+
+	client := &http.Client{Timeout: 5 * time.Second}
+	url := fmt.Sprintf("%s/api/followers/users", baseURL)
+
+	response, err := client.Post(url, "application/json", bytes.NewBuffer(payload))
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return fmt.Errorf("followers service returned status %d", response.StatusCode)
+	}
+
+	return nil
 }

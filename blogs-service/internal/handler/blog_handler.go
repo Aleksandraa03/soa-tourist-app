@@ -25,6 +25,7 @@ func (handler *BlogHandler) Create(writer http.ResponseWriter, req *http.Request
 		return
 	}
 
+	// CreateBlog method now internally uses SAGA logic
 	err = handler.BlogService.CreateBlog(&blog)
 	if err != nil {
 		println("Error while creating a new blog")
