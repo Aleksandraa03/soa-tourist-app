@@ -9,6 +9,9 @@ service TourRpcService {
   rpc ArchiveTour (TourIdRequest) returns (TourRpcResponse);
   rpc AddToCart (AddToCartRequest) returns (ShoppingCartResponse);
   rpc Checkout (CheckoutRequest) returns (CheckoutResponse);
+
+  rpc StartTourExecution (StartTourExecutionRequest) returns (TourExecutionResponse);
+  rpc CheckKeyPointReached (CheckKeyPointReachedRequest) returns (CheckKeyPointReachedResponse);
 }
 
 message TourIdRequest {
@@ -55,4 +58,35 @@ message TourPurchaseTokenResponse {
 message CheckoutResponse {
   ShoppingCartResponse cart = 1;
   repeated TourPurchaseTokenResponse tokens = 2;
+}
+
+message StartTourExecutionRequest {
+  string tourist_id = 1;
+  string tour_id = 2;
+  double latitude = 3;
+  double longitude = 4;
+}
+
+message TourExecutionResponse {
+  string id = 1;
+  string tourist_id = 2;
+  string tour_id = 3;
+  string status = 4;
+  string started_at = 5;
+  string last_activity_at = 6;
+}
+
+message CheckKeyPointReachedRequest {
+  string execution_id = 1;
+  double latitude = 2;
+  double longitude = 3;
+}
+
+message CheckKeyPointReachedResponse {
+  string execution_id = 1;
+  bool reached = 2;
+  string key_point_id = 3;
+  string key_point_name = 4;
+  string reached_at = 5;
+  string last_activity_at = 6;
 }

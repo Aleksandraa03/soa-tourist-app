@@ -12,7 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
- 
+
 	pb "api-gateway/cmd/proto"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -27,6 +27,18 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+type StartTourExecutionBody struct {
+	TouristId string  `json:"touristId"`
+	TourId    string  `json:"tourId"`
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+}
+
+type CheckKeyPointBody struct {
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+}
 
 func initTracing() (func(context.Context) error, error) {
 	collectorURL := os.Getenv("OTEL_EXPORTER_JAEGER_ENDPOINT")
@@ -69,7 +81,6 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 
 	return &httputil.ReverseProxy{
 		Rewrite: func(proxyRequest *httputil.ProxyRequest) {
-
 			originalPath := proxyRequest.In.URL.Path
 
 			proxyRequest.SetURL(targetURL)
@@ -87,8 +98,10 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 
 			proxyRequest.Out.Host = targetURL.Host
 
-			// Propagate active trace context to proxied downstream HTTP services.
-			otel.GetTextMapPropagator().Inject(proxyRequest.In.Context(), propagation.HeaderCarrier(proxyRequest.Out.Header))
+			otel.GetTextMapPropagator().Inject(
+				proxyRequest.In.Context(),
+				propagation.HeaderCarrier(proxyRequest.Out.Header),
+			)
 
 			log.Printf(
 				"[PROXY] %s %s -> %s%s",
@@ -99,16 +112,16 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 			)
 		},
 		ModifyResponse: func(resp *http.Response) error {
-		resp.Header.Del("Access-Control-Allow-Origin")
-		resp.Header.Del("Access-Control-Allow-Methods")
-		resp.Header.Del("Access-Control-Allow-Headers")
-		resp.Header.Del("Access-Control-Allow-Credentials")
+			resp.Header.Del("Access-Control-Allow-Origin")
+			resp.Header.Del("Access-Control-Allow-Methods")
+			resp.Header.Del("Access-Control-Allow-Headers")
+			resp.Header.Del("Access-Control-Allow-Credentials")
 
-		resp.Header.Set("Access-Control-Allow-Origin", "http://localhost:4200")
-		resp.Header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		resp.Header.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			resp.Header.Set("Access-Control-Allow-Origin", "http://localhost:4200")
+			resp.Header.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			resp.Header.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
-		return nil
+			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf(
@@ -127,18 +140,11 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 	}
 }
 
-
-
 func loggingMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
 		start := time.Now()
 
-		log.Printf(
-			"[REQUEST] %s %s",
-			r.Method,
-			r.URL.Path,
-		)
+		log.Printf("[REQUEST] %s %s", r.Method, r.URL.Path)
 
 		next.ServeHTTP(w, r)
 
@@ -150,7 +156,6 @@ func loggingMiddleware(next http.Handler) http.Handler {
 		)
 	})
 }
-
 
 func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -173,7 +178,6 @@ func setCorsHeaders(w http.ResponseWriter) {
 }
 
 func publishTourHandler(w http.ResponseWriter, r *http.Request) {
-
 	setCorsHeaders(w)
 
 	if r.Method == http.MethodOptions {
@@ -187,12 +191,10 @@ func publishTourHandler(w http.ResponseWriter, r *http.Request) {
 	)
 
 	conn, err := grpcConn("tour-service:9090")
-
 	if err != nil {
 		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
 		return
 	}
-
 	defer conn.Close()
 
 	client := pb.NewTourRpcServiceClient(conn)
@@ -210,12 +212,10 @@ func publishTourHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-
 	json.NewEncoder(w).Encode(resp)
 }
 
 func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
-
 	setCorsHeaders(w)
 
 	if r.Method == http.MethodOptions {
@@ -229,12 +229,10 @@ func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
 	)
 
 	conn, err := grpcConn("tour-service:9090")
-
 	if err != nil {
 		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
 		return
 	}
-
 	defer conn.Close()
 
 	client := pb.NewTourRpcServiceClient(conn)
@@ -252,7 +250,6 @@ func archiveTourHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-
 	json.NewEncoder(w).Encode(resp)
 }
 
@@ -266,6 +263,7 @@ func addToCartHandler(w http.ResponseWriter, r *http.Request) {
 
 	path := strings.TrimPrefix(r.URL.Path, "/api/purchase/cart/")
 	parts := strings.Split(path, "/")
+
 	if len(parts) < 3 || parts[1] != "items" {
 		http.Error(w, "invalid add-to-cart path", http.StatusBadRequest)
 		return
@@ -282,10 +280,12 @@ func addToCartHandler(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	client := pb.NewTourRpcServiceClient(conn)
+
 	resp, err := client.AddToCart(r.Context(), &pb.AddToCartRequest{
 		TouristId: touristId,
 		TourId:    tourId,
 	})
+
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -303,7 +303,11 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	touristId := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/api/purchase/cart/"), "/checkout")
+	touristId := strings.TrimSuffix(
+		strings.TrimPrefix(r.URL.Path, "/api/purchase/cart/"),
+		"/checkout",
+	)
+
 	if touristId == "" || strings.Contains(touristId, "/") {
 		http.Error(w, "invalid checkout path", http.StatusBadRequest)
 		return
@@ -317,9 +321,98 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	client := pb.NewTourRpcServiceClient(conn)
+
 	resp, err := client.Checkout(r.Context(), &pb.CheckoutRequest{
 		TouristId: touristId,
 	})
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
+func startTourExecutionHandler(w http.ResponseWriter, r *http.Request) {
+	setCorsHeaders(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	var body StartTourExecutionBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	conn, err := grpcConn("tour-service:9090")
+	if err != nil {
+		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
+		return
+	}
+	defer conn.Close()
+
+	client := pb.NewTourRpcServiceClient(conn)
+
+	resp, err := client.StartTourExecution(r.Context(), &pb.StartTourExecutionRequest{
+		TouristId: body.TouristId,
+		TourId:    body.TourId,
+		Latitude:  body.Latitude,
+		Longitude: body.Longitude,
+	})
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
+}
+
+func checkKeyPointReachedHandler(w http.ResponseWriter, r *http.Request) {
+	setCorsHeaders(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	path := strings.TrimPrefix(r.URL.Path, "/api/tour-executions/")
+	parts := strings.Split(path, "/")
+
+	if len(parts) < 2 || parts[1] != "check-key-point" {
+		http.Error(w, "invalid check key point path", http.StatusBadRequest)
+		return
+	}
+
+	executionId := parts[0]
+
+	var body CheckKeyPointBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	conn, err := grpcConn("tour-service:9090")
+	if err != nil {
+		http.Error(w, "gRPC connection failed", http.StatusInternalServerError)
+		return
+	}
+	defer conn.Close()
+
+	client := pb.NewTourRpcServiceClient(conn)
+
+	resp, err := client.CheckKeyPointReached(r.Context(), &pb.CheckKeyPointReachedRequest{
+		ExecutionId: executionId,
+		Latitude:    body.Latitude,
+		Longitude:   body.Longitude,
+	})
+
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -341,6 +434,7 @@ func main() {
 	defer func() {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
+
 		if shutdownErr := shutdownTracing(shutdownCtx); shutdownErr != nil {
 			log.Printf("tracing shutdown error: %v", shutdownErr)
 		}
@@ -349,11 +443,10 @@ func main() {
 	mux := http.NewServeMux()
 
 	// BLOGS SERVICE
-		blogsProxy := newReverseProxy(
+	blogsProxy := newReverseProxy(
 		"http://blogs-service:8080",
 		"/api",
-
-)
+	)
 
 	mux.Handle("/api/blogs", blogsProxy)
 	mux.Handle("/api/blogs/", blogsProxy)
@@ -365,13 +458,14 @@ func main() {
 	)
 
 	mux.HandleFunc("/api/tours/", func(w http.ResponseWriter, r *http.Request) {
-
-		if strings.HasSuffix(r.URL.Path, "/publish") && (r.Method == http.MethodPut || r.Method == http.MethodOptions) {
+		if strings.HasSuffix(r.URL.Path, "/publish") &&
+			(r.Method == http.MethodPut || r.Method == http.MethodOptions) {
 			publishTourHandler(w, r)
 			return
 		}
 
-		if strings.HasSuffix(r.URL.Path, "/archive") && (r.Method == http.MethodPut || r.Method == http.MethodOptions) {
+		if strings.HasSuffix(r.URL.Path, "/archive") &&
+			(r.Method == http.MethodPut || r.Method == http.MethodOptions) {
 			archiveTourHandler(w, r)
 			return
 		}
@@ -389,7 +483,8 @@ func main() {
 
 	mux.Handle("/api/purchase", purchaseProxy)
 	mux.HandleFunc("/api/purchase/", func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/purchase/cart/") && r.Method == http.MethodPost {
+		if strings.HasPrefix(r.URL.Path, "/api/purchase/cart/") &&
+			r.Method == http.MethodPost {
 			if strings.HasSuffix(r.URL.Path, "/checkout") {
 				checkoutHandler(w, r)
 				return
@@ -404,6 +499,7 @@ func main() {
 		purchaseProxy.ServeHTTP(w, r)
 	})
 
+	// KEY POINTS
 	keyPointsProxy := newReverseProxy(
 		"http://tour-service:8083",
 		"",
@@ -411,6 +507,26 @@ func main() {
 
 	mux.Handle("/api/key-points", keyPointsProxy)
 	mux.Handle("/api/key-points/", keyPointsProxy)
+
+	// TOUR EXECUTION RPC ROUTES
+	mux.HandleFunc("/api/tour-executions/start", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost || r.Method == http.MethodOptions {
+			startTourExecutionHandler(w, r)
+			return
+		}
+
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	})
+
+	mux.HandleFunc("/api/tour-executions/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/check-key-point") &&
+			(r.Method == http.MethodPost || r.Method == http.MethodOptions) {
+			checkKeyPointReachedHandler(w, r)
+			return
+		}
+
+		http.Error(w, "not found", http.StatusNotFound)
+	})
 
 	// STAKEHOLDERS SERVICE
 	authProxy := newReverseProxy(
@@ -437,7 +553,7 @@ func main() {
 	mux.Handle("/stakeholders/profile", profileProxy)
 	mux.Handle("/stakeholders/profile/", profileProxy)
 
-	
+	// FOLLOWERS SERVICE
 	followersProxy := newReverseProxy(
 		"http://followers-service:3004",
 		"",
@@ -445,7 +561,6 @@ func main() {
 
 	mux.Handle("/api/followers", followersProxy)
 	mux.Handle("/api/followers/", followersProxy)
-
 
 	// HEALTH CHECK
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -465,7 +580,4 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
-
-	
 }
