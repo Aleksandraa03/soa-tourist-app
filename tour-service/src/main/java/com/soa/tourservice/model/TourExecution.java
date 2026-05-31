@@ -68,6 +68,14 @@ public class TourExecution {
         return startedAt;
     }
 
+    public Instant getCompletedAt() {
+        return completedAt;
+    }
+
+    public Instant getAbandonedAt() {
+        return abandonedAt;
+    }
+
     public Instant getLastActivityAt() {
         return lastActivityAt;
     }
@@ -94,6 +102,18 @@ public class TourExecution {
             ));
         }
 
+        this.lastActivityAt = Instant.now();
+    }
+
+    public void complete() {
+        this.status = TourExecutionStatus.COMPLETED;
+        this.completedAt = Instant.now();
+        this.lastActivityAt = Instant.now();
+    }
+
+    public void abandon() {
+        this.status = TourExecutionStatus.ABANDONED;
+        this.abandonedAt = Instant.now();
         this.lastActivityAt = Instant.now();
     }
 }

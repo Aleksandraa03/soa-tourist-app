@@ -23,6 +23,15 @@
     </div>
 
     <div class="purchase-actions">
+      <button
+          type="button"
+          class="buy-button"
+          *ngIf="tour.purchased"
+          (click)="startTour()"
+      >
+      Start tour
+      </button>
+      
       <button type="button" class="buy-button" (click)="addToCart()" [disabled]="addingToCart || !isLoggedIn() || tour.purchased">
         {{ tour.purchased ? 'Already purchased' : (addingToCart ? 'Adding...' : 'Add to cart') }}
       </button>

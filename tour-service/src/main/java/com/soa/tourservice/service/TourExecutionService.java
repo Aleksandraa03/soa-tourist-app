@@ -7,6 +7,7 @@ import com.soa.tourservice.repository.KeyPointRepository;
 import com.soa.tourservice.repository.TourExecutionRepository;
 import com.soa.tourservice.repository.TourRepository;
 import org.springframework.stereotype.Service;
+import com.soa.tourservice.model.TourExecutionStatus;
 
 import java.util.List;
 
@@ -103,5 +104,35 @@ public class TourExecutionService {
         public TourExecution getExecution() {
             return execution;
         }
+    }
+
+
+    public TourExecution getById(String executionId) {
+        return tourExecutionRepository.findById(executionId)
+                .orElseThrow(() -> new RuntimeException("Tour execution not found"));
+    }
+
+    public TourExecution completeExecution(String executionId) {
+        TourExecution execution = tourExecutionRepository.findById(executionId)
+                .orElseThrow(() -> new RuntimeException("Tour execution not found"));
+
+        if (execution.getStatus() != TourExecutionStatus.ACTIVE) {
+            throw new RuntimeException("Only active execution can be completed");
+        }
+
+        execution.complete();
+        return tourExecutionRepository.save(execution);
+    }
+
+    public TourExecution abandonExecution(String executionId) {
+        TourExecution execution = tourExecutionRepository.findById(executionId)
+                .orElseThrow(() -> new RuntimeException("Tour execution not found"));
+
+        if (execution.getStatus() != TourExecutionStatus.ACTIVE) {
+            throw new RuntimeException("Only active execution can be abandoned");
+        }
+
+        execution.abandon();
+        return tourExecutionRepository.save(execution);
     }
 }

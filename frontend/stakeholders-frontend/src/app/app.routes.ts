@@ -13,7 +13,7 @@ import { TourListComponent } from './pages/tour-list/tour-list';
 import { TourDetailComponent } from './pages/tour-detail/tour-detail';
 import { UsersComponent } from './pages/users/users';
 import { CartComponent } from './pages/cart/cart';
-
+import { ActiveTourComponent } from './pages/active-tour/active-tour';
 
 
 export const routes: Routes = [
@@ -31,7 +31,7 @@ export const routes: Routes = [
   { path: 'users', component: UsersComponent },
   { path: 'tours/:tourId/key-points/create', component: KeyPointCreateComponent },
   { path: 'cart', component: CartComponent },
-  { path: 'position-simulator', component: PositionSimulatorComponent }
-
+  { path: 'position-simulator', component: PositionSimulatorComponent },
+  {path: 'active-tour/:executionId',component: ActiveTourComponent},
 
 ];
