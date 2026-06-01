@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Blog } from '../models/blog.model';
+import { Blog, ToggleBlogLikeResponse } from '../models/blog.model';
 import { Comment } from '../models/comment.model';
 import { CreateCommentRequest } from '../models/create-comment-request.model';
+
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,7 @@ export class BlogService {
   // Point to blogs-service; adjust if you use an API gateway.
   private apiUrl = 'http://localhost:8000/api/blogs';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getBlogs(userId?: string, all: boolean = false): Observable<Blog[]> {
     if (all) {
@@ -38,5 +39,12 @@ export class BlogService {
 
   createBlog(blog: any): Observable<Blog> {
     return this.http.post<Blog>(`${this.apiUrl}`, blog);
+  }
+
+  toggleBlogLike(blogId: string, userId: string): Observable<ToggleBlogLikeResponse> {
+    return this.http.post<ToggleBlogLikeResponse>(`${this.apiUrl}/like`, {
+      blogId,
+      userId
+    });
   }
 }

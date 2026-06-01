@@ -86,4 +86,18 @@ public class ProfileController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+
+    [HttpPost("reputation")]
+    public IActionResult ChangeReputation([FromBody] ReputationChangeDto dto)
+    {
+        try
+        {
+            var updated = _profileService.ChangeReputation(dto.UserId, dto.Delta);
+            return Ok(updated);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }

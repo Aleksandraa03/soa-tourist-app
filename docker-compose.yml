@@ -18,6 +18,7 @@ services:
       APP_PORT: 8080
       GRPC_PORT: 50054
       FOLLOWERS_SERVICE_URL: http://followers-service:3004
+      STAKEHOLDERS_SERVICE_URL: http://stakeholders-service:8080
     depends_on:
       blogs-db:
         condition: service_healthy

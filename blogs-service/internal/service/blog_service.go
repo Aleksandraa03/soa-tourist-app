@@ -26,17 +26,8 @@ func (service *BlogService) CreateBlog(blog *model.Blog) error {
 	return service.CreateBlogSaga(blog)
 }
 
-func (service *BlogService) GetAllBlogs(viewerID string) ([]model.Blog, error) {
-	if strings.TrimSpace(viewerID) == "" {
-		return nil, errors.New("viewer id is required")
-	}
-
-	authorIDs, err := service.getFollowingAuthorIDs(viewerID)
-	if err != nil {
-		return nil, err
-	}
-
-	return service.BlogRepository.GetBlogsByAuthorIDs(authorIDs)
+func (service *BlogService) GetAllBlogs() ([]model.Blog, error) {
+	return service.BlogRepository.GetAllBlogs()
 }
 
 func (service *BlogService) GetByID(id uuid.UUID) (*model.Blog, error) {

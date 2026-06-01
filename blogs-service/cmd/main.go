@@ -121,10 +121,14 @@ func main() {
 		return
 	}
 
-	blogLikeRepo := &repo.BlogLikeRepository{DatabaseConnection: database}
-	blogLikeService := &service.BlogLikeService{BlogLikeRepository: blogLikeRepo}
-
 	blogRepo := &repo.BlogRepository{DatabaseConnection: database}
+	blogLikeRepo := &repo.BlogLikeRepository{DatabaseConnection: database}
+
+	blogLikeService := &service.BlogLikeService{
+		BlogLikeRepository:  blogLikeRepo,
+		BlogRepository:      blogRepo,
+		StakeholdersBaseURL: getEnv("STAKEHOLDERS_SERVICE_URL", "http://localhost:5258"),
+	}
 	blogService := &service.BlogService{
 		BlogRepository:   blogRepo,
 		FollowersBaseURL: getEnv("FOLLOWERS_SERVICE_URL", "http://localhost:3004"),

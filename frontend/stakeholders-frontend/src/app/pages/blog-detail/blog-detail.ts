@@ -36,13 +36,17 @@ export class BlogDetailComponent implements OnInit {
   isOwner = false;
   checkingFollowStatus = false;
 
+  isLiked = false;
+  likesCount = 0;
+  likeInProgress = false;
+
   constructor(
     private route: ActivatedRoute,
     private blogService: BlogService,
     private followersService: FollowersService,
     private profileService: ProfileService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.blogId = this.route.snapshot.paramMap.get('blogId') || '';
@@ -71,6 +75,9 @@ export class BlogDetailComponent implements OnInit {
         this.setAuthorDisplayName(blog.authorId);
         this.loadingBlog = false;
         this.accessDenied = false;
+
+        this.isLiked = !!blog.isLiked;
+        this.likesCount = blog.likesCount ?? 0;
 
         this.loadComments();
         this.cdr.detectChanges();
@@ -291,5 +298,37 @@ export class BlogDetailComponent implements OnInit {
     }
 
     return '';
+  }
+
+  toggleLike(): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    if (!this.blog || !this.currentAuthorId) {
+      this.errorMessage = 'You must be logged in to like a blog.';
+      return;
+    }
+
+    this.likeInProgress = true;
+
+    this.blogService.toggleBlogLike(this.blog.id, this.currentAuthorId).subscribe({
+      next: (response) => {
+        this.isLiked = response.isLiked;
+        this.likesCount = response.likesCount;
+
+        if (this.blog) {
+          this.blog.isLiked = response.isLiked;
+          this.blog.likesCount = response.likesCount;
+        }
+
+        this.likeInProgress = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.errorMessage = 'Failed to update like.';
+        this.likeInProgress = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 }

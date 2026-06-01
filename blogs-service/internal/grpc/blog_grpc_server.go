@@ -67,9 +67,10 @@ func (s *BlogGrpcServer) ToggleBlogLike(ctx context.Context, req *blogpb.ToggleB
 		return nil, errors.New("invalid blog id")
 	}
 
-	userID, err := uuid.Parse(req.UserId)
-	if err != nil {
-		return nil, errors.New("invalid user id")
+	userID := req.UserId
+
+	if userID == "" {
+		return nil, errors.New("user id is required")
 	}
 
 	like := &model.BlogLike{
@@ -77,7 +78,7 @@ func (s *BlogGrpcServer) ToggleBlogLike(ctx context.Context, req *blogpb.ToggleB
 		UserID: userID,
 	}
 
-	isLiked, err := s.BlogLikeService.ToggleLike(like)
+	isLiked, err := s.BlogLikeService.ToggleLikeSaga(like)
 	if err != nil {
 		return nil, err
 	}
@@ -89,7 +90,7 @@ func (s *BlogGrpcServer) ToggleBlogLike(ctx context.Context, req *blogpb.ToggleB
 
 	return &blogpb.ToggleBlogLikeResponse{
 		BlogId:     blogID.String(),
-		UserId:     userID.String(),
+		UserId:     userID,
 		IsLiked:    isLiked,
 		LikesCount: likesCount,
 	}, nil

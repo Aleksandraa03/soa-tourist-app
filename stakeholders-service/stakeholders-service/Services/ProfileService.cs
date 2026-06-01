@@ -27,7 +27,10 @@ public class ProfileService : IProfileService
             LastName = profile.LastName,
             ProfilePicture = profile.ProfilePicture,
             Biography = profile.Biography,
-            Motto = profile.Motto
+            Motto = profile.Motto,
+            Reputation = profile.Reputation,
+            Latitude = profile.Latitude,
+            Longitude = profile.Longitude
         };
     }
 
@@ -65,7 +68,10 @@ public class ProfileService : IProfileService
             LastName = profile.LastName,
             ProfilePicture = profile.ProfilePicture,
             Biography = profile.Biography,
-            Motto = profile.Motto
+            Motto = profile.Motto,
+            Reputation = profile.Reputation,
+            Latitude = profile.Latitude,
+            Longitude = profile.Longitude
         };
     }
 
@@ -98,5 +104,48 @@ public class ProfileService : IProfileService
         _db.SaveChanges();
     
         return dto;
+    }
+
+    public ProfileDto ChangeReputation(int userId, int delta)
+    {
+        var user = _db.Users.FirstOrDefault(u => u.Id == userId);
+
+        if (user == null)
+            throw new Exception("User not found.");
+
+        var profile = _db.Profiles.FirstOrDefault(p => p.UserId == userId);
+
+        if (profile == null)
+        {
+            profile = new Profile
+            {
+                UserId = userId,
+                FirstName = string.Empty,
+                LastName = string.Empty,
+                Reputation = 0
+            };
+
+            _db.Profiles.Add(profile);
+        }
+
+        profile.Reputation += delta;
+
+        if (profile.Reputation < 0)
+            profile.Reputation = 0;
+
+        _db.SaveChanges();
+
+        return new ProfileDto
+        {
+            UserId = profile.UserId,
+            FirstName = profile.FirstName,
+            LastName = profile.LastName,
+            ProfilePicture = profile.ProfilePicture,
+            Biography = profile.Biography,
+            Motto = profile.Motto,
+            Reputation = profile.Reputation,
+            Latitude = profile.Latitude,
+            Longitude = profile.Longitude
+        };
     }
 }
