@@ -1,0 +1,99 @@
+<div class="tour-container">
+  <div class="tour-header">
+    <p class="eyebrow">Tour execution</p>
+    <h1>Active tour</h1>
+    <p class="subtitle">Your tour session is currently being tracked.</p>
+  </div>
+
+  <p class="message" *ngIf="message">{{ message }}</p>
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <div *ngIf="execution" class="tour-card">
+    <div class="status-row">
+      <span class="label">Status</span>
+
+      <span
+        class="status-pill"
+        [class.active]="execution.status === 'ACTIVE'"
+        [class.completed]="execution.status === 'COMPLETED'"
+        [class.abandoned]="execution.status === 'ABANDONED'"
+      >
+        {{ execution.status }}
+      </span>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <span>Session ID</span>
+        <strong>{{ execution.id }}</strong>
+      </div>
+
+      <div class="info-item">
+        <span>Tour ID</span>
+        <strong>{{ execution.tourId }}</strong>
+      </div>
+
+      <div class="info-item">
+        <span>Tourist</span>
+        <strong>{{ execution.touristId }}</strong>
+      </div>
+
+      <div class="info-item">
+        <span>Started</span>
+        <strong>{{ formatDate(execution.startedAt) }}</strong>
+      </div>
+
+      <div class="info-item">
+        <span>Last activity</span>
+        <strong>{{ formatDate(execution.lastActivityAt) }}</strong>
+      </div>
+
+      <div class="info-item">
+        <span>Completed key points</span>
+        <strong>{{ execution.completedKeyPoints?.length || 0 }}</strong>
+      </div>
+
+      <div class="info-item" *ngIf="execution.completedAt">
+        <span>Completed at</span>
+        <strong>{{ formatDate(execution.completedAt) }}</strong>
+      </div>
+
+      <div class="info-item" *ngIf="execution.abandonedAt">
+        <span>Abandoned at</span>
+        <strong>{{ formatDate(execution.abandonedAt) }}</strong>
+      </div>
+    </div>
+
+    <div id="activeTourMap" class="active-tour-map"></div>
+
+    <div class="actions" *ngIf="execution.status === 'ACTIVE'">
+
+  <div class="complete-wrapper">
+
+    <button
+      class="complete-button"
+      (click)="completeTour()"
+      [disabled]="!canCompleteTour()">
+
+      Complete Tour
+
+    </button>
+
+    <p *ngIf="!canCompleteTour()" class="complete-hint">
+      Complete all key points first.
+    </p>
+
+  </div>
+
+  <button
+    class="abandon-button"
+    type="button"
+    (click)="abandonTour()">
+
+    Abandon tour
+
+  </button>
+
+</div>
+  </div>
+</div>

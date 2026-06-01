@@ -1,0 +1,218 @@
+<div class="page">
+
+  <!-- CREATE TOUR -->
+
+  <section class="card">
+    <h1>Create Tour</h1>
+
+    <form (ngSubmit)="createTour()">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" name="name" [(ngModel)]="name" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" [(ngModel)]="description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Difficulty</label>
+        <select name="difficulty" [(ngModel)]="difficulty">
+          <option value="EASY">Easy</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HARD">Hard</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tags</label>
+        <input type="text" name="tags" [(ngModel)]="tagsText" />
+      </div>
+
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" name="price" [(ngModel)]="price" />
+      </div>
+
+      <div class="form-group">
+        <label>Transport type</label>
+        <select name="selectedTransport" [(ngModel)]="selectedTransport">
+          <option value="WALKING">Walking</option>
+          <option value="BICYCLE">Bicycle</option>
+          <option value="CAR">Car</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Duration in minutes</label>
+        <input
+          type="number"
+          name="durationMinutes"
+          [(ngModel)]="durationMinutes"
+        />
+      </div>
+
+      <button type="button" class="secondary-button" (click)="addDuration()">
+        Add duration
+      </button>
+
+      <div *ngIf="durations.length > 0">
+        <p><b>Durations:</b></p>
+
+        <p *ngFor="let duration of durations">
+          {{ duration.transportType }} -
+          {{ duration.durationInMinutes }} min
+        </p>
+      </div>
+
+      <button type="submit">Create Tour</button>
+    </form>
+
+    <p class="success" *ngIf="message">{{ message }}</p>
+    <p class="error" *ngIf="error">{{ error }}</p>
+  </section>
+
+  <!-- AUTHOR TOURS -->
+
+  <section class="card">
+    <h2>My Created Tours</h2>
+
+    <div class="tour" *ngFor="let tour of authorTours">
+
+      <h3>{{ tour.name }}</h3>
+
+      <p>{{ tour.description }}</p>
+
+      <p><b>Difficulty:</b> {{ tour.difficulty }}</p>
+
+      <p><b>Status:</b> {{ tour.status }}</p>
+
+      <p><b>Price:</b> {{ tour.price }}</p>
+
+      <p><b>Tags:</b> {{ tour.tags.join(', ') }}</p>
+
+      <p><b>Length:</b> {{ tour.lengthInKm | number:'1.1-2' }} km</p>
+
+      <p *ngIf="tour.durations.length">
+        <b>Durations:</b>
+      </p>
+
+      <p *ngFor="let duration of tour.durations">
+        {{ duration.transportType }} -
+        {{ duration.durationInMinutes }} min
+      </p>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="addKeyPoint(tour.id)">
+        Add key point
+      </button>
+
+      <button
+        *ngIf="tour.status === 'DRAFT'"
+        [disabled]="!canPublish(tour)"
+        (click)="publishTour(tour.id!)">
+        Publish
+      </button>
+
+      <button
+        *ngIf="tour.status === 'PUBLISHED'"
+        (click)="archiveTour(tour.id!)">
+        Archive
+      </button>
+
+      <button
+        *ngIf="tour.status === 'ARCHIVED'"
+        (click)="activateTour(tour.id!)">
+        Activate
+      </button>
+
+    </div>
+  </section>
+
+  <!-- PURCHASED TOURS -->
+
+  <div class="my-tours-container">
+
+    <section class="hero">
+      <h2>Purchased Tours</h2>
+
+      <p>
+        Only purchased tours are shown here.
+        You can start both published and archived tours.
+      </p>
+    </section>
+
+    <div *ngIf="loading" class="state-box">
+      Loading purchased tours...
+    </div>
+
+    <div *ngIf="errorMessage" class="state-box error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!loading && tours.length === 0" class="state-box empty">
+      <h3>No purchased tours found.</h3>
+
+      <p>
+        Purchase a published tour first, then it will appear here.
+      </p>
+    </div>
+
+    <div *ngIf="!loading && tours.length > 0" class="tours-grid">
+
+      <div *ngFor="let tour of tours" class="tour-card">
+
+        <div class="tour-card-header">
+
+          <div>
+            <h3>{{ tour.name }}</h3>
+
+            <p class="tour-subtitle">
+              {{ tour.description }}
+            </p>
+          </div>
+
+          <span class="status-badge">
+            Status: {{ getStatusLabel(tour) }}
+          </span>
+
+        </div>
+
+        <div class="tour-details">
+          <span class="difficulty">{{ tour.difficulty }}</span>
+
+          <span class="price">${{ tour.price }}</span>
+        </div>
+
+        <div class="tour-actions">
+
+          <button
+            type="button"
+            class="start-button"
+            (click)="startTour(tour)"
+            [disabled]="startLoadingId === tour.id">
+
+            {{ startLoadingId === tour.id ? 'Starting...' : 'Start tour' }}
+
+          </button>
+
+          <a
+            [routerLink]="['/tours', tour.id]"
+            class="details-link">
+
+            View details
+
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -12,7 +12,9 @@
 
       <div class="tour-meta">
         <span class="meta-pill difficulty">Difficulty: {{ tour.difficulty }}</span>
-        <span class="meta-pill status" [class.purchased]="tour.purchased">{{ tour.purchased ? 'Purchased' : 'Preview' }}</span>
+        <span class="meta-pill status" [class.purchased]="tour.purchased">
+          {{ tour.status ? 'Status: ' + tour.status : (tour.purchased ? 'Purchased' : 'Preview') }}
+        </span>
         <span class="meta-pill price" *ngIf="tour.lengthInKm > 0">Length: {{ tour.lengthInKm | number:'1.1-2' }} km</span>
         <span class="meta-pill author">Duration options: {{ tour.durations.length }}</span>
       </div>
@@ -23,10 +25,28 @@
     </div>
 
     <div class="purchase-actions">
-      <button type="button" class="buy-button" (click)="addToCart()" [disabled]="addingToCart || !isLoggedIn() || tour.purchased">
-        {{ tour.purchased ? 'Already purchased' : (addingToCart ? 'Adding...' : 'Add to cart') }}
+      <button
+          type="button"
+          class="buy-button"
+          *ngIf="tour.purchased"
+          (click)="startTour()"
+      >
+      Start tour
       </button>
+      
+      <button type="button" class="buy-button" *ngIf="!tour.purchased && tour.status !== 'ARCHIVED'" (click)="addToCart()" [disabled]="addingToCart || !isLoggedIn()">
+        {{ addingToCart ? 'Adding...' : 'Add to cart' }}
+      </button>
+
+      <span *ngIf="!tour.purchased && tour.status === 'ARCHIVED'" class="archive-note">
+        Archived tours cannot be purchased.
+      </span>
+
       <a routerLink="/cart" class="cart-link">Go to cart</a>
+    </div>
+
+    <div *ngIf="tour.purchased" class="tour-note">
+      You can start this purchased tour even if it is archived.
     </div>
 
     <div *ngIf="tour.tags && tour.tags.length > 0" class="tags-block">

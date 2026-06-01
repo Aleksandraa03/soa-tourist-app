@@ -5,6 +5,7 @@ import com.soa.tourservice.dto.TourPurchaseViewDto;
 import com.soa.tourservice.model.ShoppingCart;
 import com.soa.tourservice.service.PurchaseService;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/purchase")
@@ -40,5 +41,10 @@ public class PurchaseController {
     @GetMapping("/tours/{tourId}")
     public TourPurchaseViewDto getTourDetails(@PathVariable String tourId, @RequestParam(required = false) Long touristId) {
         return purchaseService.getTourDetailsForTourist(touristId, tourId);
+    }
+
+    @GetMapping("/tourist/{touristId}/tours")
+    public List<TourPurchaseViewDto> getPurchasedTours(@PathVariable Long touristId) {
+        return purchaseService.getPurchasedTours(touristId);
     }
 }

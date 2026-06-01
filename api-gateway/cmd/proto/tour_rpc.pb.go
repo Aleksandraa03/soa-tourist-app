@@ -485,6 +485,302 @@ func (x *CheckoutResponse) GetTokens() []*TourPurchaseTokenResponse {
 	return nil
 }
 
+type StartTourExecutionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TouristId     string                 `protobuf:"bytes,1,opt,name=tourist_id,json=touristId,proto3" json:"tourist_id,omitempty"`
+	TourId        string                 `protobuf:"bytes,2,opt,name=tour_id,json=tourId,proto3" json:"tour_id,omitempty"`
+	Latitude      float64                `protobuf:"fixed64,3,opt,name=latitude,proto3" json:"latitude,omitempty"`
+	Longitude     float64                `protobuf:"fixed64,4,opt,name=longitude,proto3" json:"longitude,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartTourExecutionRequest) Reset() {
+	*x = StartTourExecutionRequest{}
+	mi := &file_tour_rpc_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartTourExecutionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartTourExecutionRequest) ProtoMessage() {}
+
+func (x *StartTourExecutionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tour_rpc_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartTourExecutionRequest.ProtoReflect.Descriptor instead.
+func (*StartTourExecutionRequest) Descriptor() ([]byte, []int) {
+	return file_tour_rpc_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *StartTourExecutionRequest) GetTouristId() string {
+	if x != nil {
+		return x.TouristId
+	}
+	return ""
+}
+
+func (x *StartTourExecutionRequest) GetTourId() string {
+	if x != nil {
+		return x.TourId
+	}
+	return ""
+}
+
+func (x *StartTourExecutionRequest) GetLatitude() float64 {
+	if x != nil {
+		return x.Latitude
+	}
+	return 0
+}
+
+func (x *StartTourExecutionRequest) GetLongitude() float64 {
+	if x != nil {
+		return x.Longitude
+	}
+	return 0
+}
+
+type TourExecutionResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	TouristId      string                 `protobuf:"bytes,2,opt,name=tourist_id,json=touristId,proto3" json:"tourist_id,omitempty"`
+	TourId         string                 `protobuf:"bytes,3,opt,name=tour_id,json=tourId,proto3" json:"tour_id,omitempty"`
+	Status         string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	StartedAt      string                 `protobuf:"bytes,5,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	LastActivityAt string                 `protobuf:"bytes,6,opt,name=last_activity_at,json=lastActivityAt,proto3" json:"last_activity_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TourExecutionResponse) Reset() {
+	*x = TourExecutionResponse{}
+	mi := &file_tour_rpc_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TourExecutionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TourExecutionResponse) ProtoMessage() {}
+
+func (x *TourExecutionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tour_rpc_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TourExecutionResponse.ProtoReflect.Descriptor instead.
+func (*TourExecutionResponse) Descriptor() ([]byte, []int) {
+	return file_tour_rpc_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *TourExecutionResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *TourExecutionResponse) GetTouristId() string {
+	if x != nil {
+		return x.TouristId
+	}
+	return ""
+}
+
+func (x *TourExecutionResponse) GetTourId() string {
+	if x != nil {
+		return x.TourId
+	}
+	return ""
+}
+
+func (x *TourExecutionResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *TourExecutionResponse) GetStartedAt() string {
+	if x != nil {
+		return x.StartedAt
+	}
+	return ""
+}
+
+func (x *TourExecutionResponse) GetLastActivityAt() string {
+	if x != nil {
+		return x.LastActivityAt
+	}
+	return ""
+}
+
+type CheckKeyPointReachedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId   string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	Latitude      float64                `protobuf:"fixed64,2,opt,name=latitude,proto3" json:"latitude,omitempty"`
+	Longitude     float64                `protobuf:"fixed64,3,opt,name=longitude,proto3" json:"longitude,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckKeyPointReachedRequest) Reset() {
+	*x = CheckKeyPointReachedRequest{}
+	mi := &file_tour_rpc_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckKeyPointReachedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckKeyPointReachedRequest) ProtoMessage() {}
+
+func (x *CheckKeyPointReachedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tour_rpc_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckKeyPointReachedRequest.ProtoReflect.Descriptor instead.
+func (*CheckKeyPointReachedRequest) Descriptor() ([]byte, []int) {
+	return file_tour_rpc_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CheckKeyPointReachedRequest) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *CheckKeyPointReachedRequest) GetLatitude() float64 {
+	if x != nil {
+		return x.Latitude
+	}
+	return 0
+}
+
+func (x *CheckKeyPointReachedRequest) GetLongitude() float64 {
+	if x != nil {
+		return x.Longitude
+	}
+	return 0
+}
+
+type CheckKeyPointReachedResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ExecutionId    string                 `protobuf:"bytes,1,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	Reached        bool                   `protobuf:"varint,2,opt,name=reached,proto3" json:"reached,omitempty"`
+	KeyPointId     string                 `protobuf:"bytes,3,opt,name=key_point_id,json=keyPointId,proto3" json:"key_point_id,omitempty"`
+	KeyPointName   string                 `protobuf:"bytes,4,opt,name=key_point_name,json=keyPointName,proto3" json:"key_point_name,omitempty"`
+	ReachedAt      string                 `protobuf:"bytes,5,opt,name=reached_at,json=reachedAt,proto3" json:"reached_at,omitempty"`
+	LastActivityAt string                 `protobuf:"bytes,6,opt,name=last_activity_at,json=lastActivityAt,proto3" json:"last_activity_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CheckKeyPointReachedResponse) Reset() {
+	*x = CheckKeyPointReachedResponse{}
+	mi := &file_tour_rpc_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckKeyPointReachedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckKeyPointReachedResponse) ProtoMessage() {}
+
+func (x *CheckKeyPointReachedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tour_rpc_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckKeyPointReachedResponse.ProtoReflect.Descriptor instead.
+func (*CheckKeyPointReachedResponse) Descriptor() ([]byte, []int) {
+	return file_tour_rpc_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CheckKeyPointReachedResponse) GetExecutionId() string {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return ""
+}
+
+func (x *CheckKeyPointReachedResponse) GetReached() bool {
+	if x != nil {
+		return x.Reached
+	}
+	return false
+}
+
+func (x *CheckKeyPointReachedResponse) GetKeyPointId() string {
+	if x != nil {
+		return x.KeyPointId
+	}
+	return ""
+}
+
+func (x *CheckKeyPointReachedResponse) GetKeyPointName() string {
+	if x != nil {
+		return x.KeyPointName
+	}
+	return ""
+}
+
+func (x *CheckKeyPointReachedResponse) GetReachedAt() string {
+	if x != nil {
+		return x.ReachedAt
+	}
+	return ""
+}
+
+func (x *CheckKeyPointReachedResponse) GetLastActivityAt() string {
+	if x != nil {
+		return x.LastActivityAt
+	}
+	return ""
+}
+
 var File_tour_rpc_proto protoreflect.FileDescriptor
 
 const file_tour_rpc_proto_rawDesc = "" +
@@ -525,12 +821,42 @@ const file_tour_rpc_proto_rawDesc = "" +
 	"\fpurchased_at\x18\x05 \x01(\tR\vpurchasedAt\"{\n" +
 	"\x10CheckoutResponse\x12.\n" +
 	"\x04cart\x18\x01 \x01(\v2\x1a.tour.ShoppingCartResponseR\x04cart\x127\n" +
-	"\x06tokens\x18\x02 \x03(\v2\x1f.tour.TourPurchaseTokenResponseR\x06tokens2\x82\x02\n" +
+	"\x06tokens\x18\x02 \x03(\v2\x1f.tour.TourPurchaseTokenResponseR\x06tokens\"\x8d\x01\n" +
+	"\x19StartTourExecutionRequest\x12\x1d\n" +
+	"\n" +
+	"tourist_id\x18\x01 \x01(\tR\ttouristId\x12\x17\n" +
+	"\atour_id\x18\x02 \x01(\tR\x06tourId\x12\x1a\n" +
+	"\blatitude\x18\x03 \x01(\x01R\blatitude\x12\x1c\n" +
+	"\tlongitude\x18\x04 \x01(\x01R\tlongitude\"\xc0\x01\n" +
+	"\x15TourExecutionResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"tourist_id\x18\x02 \x01(\tR\ttouristId\x12\x17\n" +
+	"\atour_id\x18\x03 \x01(\tR\x06tourId\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"started_at\x18\x05 \x01(\tR\tstartedAt\x12(\n" +
+	"\x10last_activity_at\x18\x06 \x01(\tR\x0elastActivityAt\"z\n" +
+	"\x1bCheckKeyPointReachedRequest\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x1a\n" +
+	"\blatitude\x18\x02 \x01(\x01R\blatitude\x12\x1c\n" +
+	"\tlongitude\x18\x03 \x01(\x01R\tlongitude\"\xec\x01\n" +
+	"\x1cCheckKeyPointReachedResponse\x12!\n" +
+	"\fexecution_id\x18\x01 \x01(\tR\vexecutionId\x12\x18\n" +
+	"\areached\x18\x02 \x01(\bR\areached\x12 \n" +
+	"\fkey_point_id\x18\x03 \x01(\tR\n" +
+	"keyPointId\x12$\n" +
+	"\x0ekey_point_name\x18\x04 \x01(\tR\fkeyPointName\x12\x1d\n" +
+	"\n" +
+	"reached_at\x18\x05 \x01(\tR\treachedAt\x12(\n" +
+	"\x10last_activity_at\x18\x06 \x01(\tR\x0elastActivityAt2\xb5\x03\n" +
 	"\x0eTourRpcService\x129\n" +
 	"\vPublishTour\x12\x13.tour.TourIdRequest\x1a\x15.tour.TourRpcResponse\x129\n" +
 	"\vArchiveTour\x12\x13.tour.TourIdRequest\x1a\x15.tour.TourRpcResponse\x12?\n" +
 	"\tAddToCart\x12\x16.tour.AddToCartRequest\x1a\x1a.tour.ShoppingCartResponse\x129\n" +
-	"\bCheckout\x12\x15.tour.CheckoutRequest\x1a\x16.tour.CheckoutResponseB\x1eZ\x1capi-gateway/cmd/proto;tourpbb\x06proto3"
+	"\bCheckout\x12\x15.tour.CheckoutRequest\x1a\x16.tour.CheckoutResponse\x12R\n" +
+	"\x12StartTourExecution\x12\x1f.tour.StartTourExecutionRequest\x1a\x1b.tour.TourExecutionResponse\x12]\n" +
+	"\x14CheckKeyPointReached\x12!.tour.CheckKeyPointReachedRequest\x1a\".tour.CheckKeyPointReachedResponseB\x1eZ\x1capi-gateway/cmd/proto;tourpbb\x06proto3"
 
 var (
 	file_tour_rpc_proto_rawDescOnce sync.Once
@@ -544,34 +870,42 @@ func file_tour_rpc_proto_rawDescGZIP() []byte {
 	return file_tour_rpc_proto_rawDescData
 }
 
-var file_tour_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_tour_rpc_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_tour_rpc_proto_goTypes = []any{
-	(*TourIdRequest)(nil),             // 0: tour.TourIdRequest
-	(*AddToCartRequest)(nil),          // 1: tour.AddToCartRequest
-	(*CheckoutRequest)(nil),           // 2: tour.CheckoutRequest
-	(*TourRpcResponse)(nil),           // 3: tour.TourRpcResponse
-	(*OrderItemResponse)(nil),         // 4: tour.OrderItemResponse
-	(*ShoppingCartResponse)(nil),      // 5: tour.ShoppingCartResponse
-	(*TourPurchaseTokenResponse)(nil), // 6: tour.TourPurchaseTokenResponse
-	(*CheckoutResponse)(nil),          // 7: tour.CheckoutResponse
+	(*TourIdRequest)(nil),                // 0: tour.TourIdRequest
+	(*AddToCartRequest)(nil),             // 1: tour.AddToCartRequest
+	(*CheckoutRequest)(nil),              // 2: tour.CheckoutRequest
+	(*TourRpcResponse)(nil),              // 3: tour.TourRpcResponse
+	(*OrderItemResponse)(nil),            // 4: tour.OrderItemResponse
+	(*ShoppingCartResponse)(nil),         // 5: tour.ShoppingCartResponse
+	(*TourPurchaseTokenResponse)(nil),    // 6: tour.TourPurchaseTokenResponse
+	(*CheckoutResponse)(nil),             // 7: tour.CheckoutResponse
+	(*StartTourExecutionRequest)(nil),    // 8: tour.StartTourExecutionRequest
+	(*TourExecutionResponse)(nil),        // 9: tour.TourExecutionResponse
+	(*CheckKeyPointReachedRequest)(nil),  // 10: tour.CheckKeyPointReachedRequest
+	(*CheckKeyPointReachedResponse)(nil), // 11: tour.CheckKeyPointReachedResponse
 }
 var file_tour_rpc_proto_depIdxs = []int32{
-	4, // 0: tour.ShoppingCartResponse.items:type_name -> tour.OrderItemResponse
-	5, // 1: tour.CheckoutResponse.cart:type_name -> tour.ShoppingCartResponse
-	6, // 2: tour.CheckoutResponse.tokens:type_name -> tour.TourPurchaseTokenResponse
-	0, // 3: tour.TourRpcService.PublishTour:input_type -> tour.TourIdRequest
-	0, // 4: tour.TourRpcService.ArchiveTour:input_type -> tour.TourIdRequest
-	1, // 5: tour.TourRpcService.AddToCart:input_type -> tour.AddToCartRequest
-	2, // 6: tour.TourRpcService.Checkout:input_type -> tour.CheckoutRequest
-	3, // 7: tour.TourRpcService.PublishTour:output_type -> tour.TourRpcResponse
-	3, // 8: tour.TourRpcService.ArchiveTour:output_type -> tour.TourRpcResponse
-	5, // 9: tour.TourRpcService.AddToCart:output_type -> tour.ShoppingCartResponse
-	7, // 10: tour.TourRpcService.Checkout:output_type -> tour.CheckoutResponse
-	7, // [7:11] is the sub-list for method output_type
-	3, // [3:7] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4,  // 0: tour.ShoppingCartResponse.items:type_name -> tour.OrderItemResponse
+	5,  // 1: tour.CheckoutResponse.cart:type_name -> tour.ShoppingCartResponse
+	6,  // 2: tour.CheckoutResponse.tokens:type_name -> tour.TourPurchaseTokenResponse
+	0,  // 3: tour.TourRpcService.PublishTour:input_type -> tour.TourIdRequest
+	0,  // 4: tour.TourRpcService.ArchiveTour:input_type -> tour.TourIdRequest
+	1,  // 5: tour.TourRpcService.AddToCart:input_type -> tour.AddToCartRequest
+	2,  // 6: tour.TourRpcService.Checkout:input_type -> tour.CheckoutRequest
+	8,  // 7: tour.TourRpcService.StartTourExecution:input_type -> tour.StartTourExecutionRequest
+	10, // 8: tour.TourRpcService.CheckKeyPointReached:input_type -> tour.CheckKeyPointReachedRequest
+	3,  // 9: tour.TourRpcService.PublishTour:output_type -> tour.TourRpcResponse
+	3,  // 10: tour.TourRpcService.ArchiveTour:output_type -> tour.TourRpcResponse
+	5,  // 11: tour.TourRpcService.AddToCart:output_type -> tour.ShoppingCartResponse
+	7,  // 12: tour.TourRpcService.Checkout:output_type -> tour.CheckoutResponse
+	9,  // 13: tour.TourRpcService.StartTourExecution:output_type -> tour.TourExecutionResponse
+	11, // 14: tour.TourRpcService.CheckKeyPointReached:output_type -> tour.CheckKeyPointReachedResponse
+	9,  // [9:15] is the sub-list for method output_type
+	3,  // [3:9] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_tour_rpc_proto_init() }
@@ -585,7 +919,7 @@ func file_tour_rpc_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tour_rpc_proto_rawDesc), len(file_tour_rpc_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
