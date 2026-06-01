@@ -146,7 +146,6 @@ func newReverseProxy(target string, prefixToRemove string) http.Handler {
 			resp.Header.Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
 			return nil
-			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf(
