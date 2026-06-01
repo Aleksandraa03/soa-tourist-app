@@ -6,6 +6,15 @@
       <p class="subtext">Author: {{ authorDisplayName || 'Loading author...' }}</p>
       <p class="subtext">Created {{ formatDate(blog.createdAt) }}</p>
       <app-follow-button *ngIf="blog.authorId && !isOwner" [targetUserId]="blog.authorId"></app-follow-button>
+      <div class="like-section" *ngIf="blog && !isOwner">
+        <button type="button" class="like-button" (click)="toggleLike()" [disabled]="likeInProgress">
+          {{ isLiked ? 'Unlike' : 'Like' }}
+        </button>
+
+        <span class="likes-count">
+          Likes: {{ likesCount }}
+        </span>
+      </div>
       <p class="subtext blog-description" *ngIf="blog.description">{{ blog.description }}</p>
     </div>
   </section>
@@ -77,11 +86,7 @@
 
       <form *ngIf="!checkingFollowStatus && (isOwner || isFollowingAuthor)" (ngSubmit)="submitComment()">
         <label>Comment text</label>
-        <textarea
-          name="commentText"
-          [(ngModel)]="commentText"
-          placeholder="Write your comment"
-        ></textarea>
+        <textarea name="commentText" [(ngModel)]="commentText" placeholder="Write your comment"></textarea>
 
         <button type="submit">Post comment</button>
       </form>

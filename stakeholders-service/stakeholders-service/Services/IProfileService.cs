@@ -9,4 +9,6 @@ public interface IProfileService
 
     TouristPositionDto? GetPosition(int userId);
     TouristPositionDto UpdatePosition(int userId, TouristPositionDto dto);
+
+    ProfileDto ChangeReputation(int userId, int delta);
 }

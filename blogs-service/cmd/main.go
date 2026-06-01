@@ -1,16 +1,20 @@
 package main
 
 import (
+	grpcserver "api_service/internal/grpc"
 	"api_service/internal/handler"
 	"api_service/internal/model"
 	"api_service/internal/repo"
 	"api_service/internal/service"
+	blogpb "api_service/proto/blogpb"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 
 	"github.com/gorilla/mux"
+	"google.golang.org/grpc"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -52,22 +56,47 @@ func initDB() *gorm.DB {
 	return database
 }
 
-func startServer(handler *handler.BlogHandler, commentHandler *handler.CommentHandler) {
+func startRestServer(blogHandler *handler.BlogHandler, commentHandler *handler.CommentHandler) {
 	router := mux.NewRouter().StrictSlash(true)
 
-	router.HandleFunc("/blogs", handler.GetAll).Methods("GET")
-	router.HandleFunc("/blogs/{blogId}", handler.GetByID).Methods("GET")
-	router.HandleFunc("/blogs", handler.Create).Methods("POST")
-	router.HandleFunc("/blogs/like", handler.ToggleLike).Methods("POST")
+	router.HandleFunc("/blogs", blogHandler.GetAll).Methods("GET")
+	router.HandleFunc("/blogs/{blogId}", blogHandler.GetByID).Methods("GET")
+	router.HandleFunc("/blogs", blogHandler.Create).Methods("POST")
+	router.HandleFunc("/blogs/like", blogHandler.ToggleLike).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.CreateComment).Methods("POST")
 	router.HandleFunc("/blogs/{blogId}/comments", commentHandler.GetComments).Methods("GET")
-	router.Use(corsMiddleware)
 
+	router.Use(corsMiddleware)
 	router.PathPrefix("/").Handler(http.FileServer(http.Dir("./static")))
 
-	println("Blog Server starting")
 	port := getEnv("APP_PORT", "8080")
-	log.Fatal(http.ListenAndServe(":"+port, router))
+	log.Println("Blogs REST server started on port", port)
+
+	if err := http.ListenAndServe(":"+port, router); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func startGrpcServer(blogService *service.BlogService, blogLikeService *service.BlogLikeService) {
+	grpcPort := getEnv("GRPC_PORT", "50054")
+
+	listener, err := net.Listen("tcp", ":"+grpcPort)
+	if err != nil {
+		log.Fatal("Failed to listen for gRPC:", err)
+	}
+
+	server := grpc.NewServer()
+
+	blogpb.RegisterBlogRpcServiceServer(server, &grpcserver.BlogGrpcServer{
+		BlogService:     blogService,
+		BlogLikeService: blogLikeService,
+	})
+
+	log.Println("Blogs gRPC server started on port", grpcPort)
+
+	if err := server.Serve(listener); err != nil {
+		log.Fatal("Failed to serve gRPC:", err)
+	}
 }
 
 func corsMiddleware(next http.Handler) http.Handler {
@@ -91,14 +120,30 @@ func main() {
 		println("FAILED TO CONNECT TO DB")
 		return
 	}
-	blogLikeRepo := &repo.BlogLikeRepository{DatabaseConnection: database}
-	blogLikeService := &service.BlogLikeService{BlogLikeRepository: blogLikeRepo}
 
 	blogRepo := &repo.BlogRepository{DatabaseConnection: database}
-	blogService := &service.BlogService{BlogRepository: blogRepo, FollowersBaseURL: getEnv("FOLLOWERS_SERVICE_URL", "http://localhost:3004")}
+	blogLikeRepo := &repo.BlogLikeRepository{DatabaseConnection: database}
 
-	blogHandler := &handler.BlogHandler{BlogService: blogService, BlogLikeService: blogLikeService}
-	commentHandler := &handler.CommentHandler{BlogService: blogService}
+	blogLikeService := &service.BlogLikeService{
+		BlogLikeRepository:  blogLikeRepo,
+		BlogRepository:      blogRepo,
+		StakeholdersBaseURL: getEnv("STAKEHOLDERS_SERVICE_URL", "http://localhost:5258"),
+	}
+	blogService := &service.BlogService{
+		BlogRepository:   blogRepo,
+		FollowersBaseURL: getEnv("FOLLOWERS_SERVICE_URL", "http://localhost:3004"),
+	}
 
-	startServer(blogHandler, commentHandler)
+	blogHandler := &handler.BlogHandler{
+		BlogService:     blogService,
+		BlogLikeService: blogLikeService,
+	}
+
+	commentHandler := &handler.CommentHandler{
+		BlogService: blogService,
+	}
+
+	go startGrpcServer(blogService, blogLikeService)
+
+	startRestServer(blogHandler, commentHandler)
 }

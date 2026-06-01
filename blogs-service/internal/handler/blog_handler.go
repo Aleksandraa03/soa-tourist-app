@@ -5,6 +5,7 @@ import (
 	"api_service/internal/service"
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
@@ -13,6 +14,17 @@ import (
 type BlogHandler struct {
 	BlogService     *service.BlogService
 	BlogLikeService *service.BlogLikeService
+}
+
+type BlogResponse struct {
+	ID          uuid.UUID         `json:"id"`
+	AuthorID    string            `json:"authorId"`
+	Title       string            `json:"title"`
+	Description string            `json:"description"`
+	CreatedAt   interface{}       `json:"createdAt"`
+	Images      []model.BlogImage `json:"images,omitempty"`
+	LikesCount  int64             `json:"likesCount"`
+	IsLiked     bool              `json:"isLiked"`
 }
 
 func (handler *BlogHandler) Create(writer http.ResponseWriter, req *http.Request) {
@@ -25,6 +37,7 @@ func (handler *BlogHandler) Create(writer http.ResponseWriter, req *http.Request
 		return
 	}
 
+	// CreateBlog method now internally uses SAGA logic
 	err = handler.BlogService.CreateBlog(&blog)
 	if err != nil {
 		println("Error while creating a new blog")
@@ -39,44 +52,59 @@ func (handler *BlogHandler) Create(writer http.ResponseWriter, req *http.Request
 
 func (handler *BlogHandler) GetAll(writer http.ResponseWriter, req *http.Request) {
 	viewerIDValue := req.URL.Query().Get("userId")
-	allParam := req.URL.Query().Get("all")
 
-	// Ako je all=true ili nema userId, vrati sve blogove
-	if allParam == "true" || viewerIDValue == "" {
-		blogs, err := handler.BlogService.BlogRepository.GetAllBlogs()
+	blogs, err := handler.BlogService.GetAllBlogs()
+	if err != nil {
+		writer.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(writer).Encode(map[string]string{
+			"error": "failed to load blogs",
+		})
+		return
+	}
+
+	response := make([]BlogResponse, 0, len(blogs))
+
+	for _, blog := range blogs {
+		likesCount, err := handler.BlogLikeService.BlogLikeRepository.CountByBlogID(blog.ID)
 		if err != nil {
-			println("Error while getting all blogs")
-			writer.Header().Set("Content-Type", "application/json")
 			writer.WriteHeader(http.StatusInternalServerError)
-			json.NewEncoder(writer).Encode(map[string]string{"error": err.Error()})
+			json.NewEncoder(writer).Encode(map[string]string{
+				"error": "failed to count likes",
+			})
 			return
 		}
 
-		writer.Header().Set("Content-Type", "application/json")
-		writer.WriteHeader(http.StatusOK)
-		json.NewEncoder(writer).Encode(blogs)
-		return
-	}
+		isLiked := false
 
-	// Inače, filtriraj samo blogove onih što se prate
-	if viewerIDValue == "" {
-		writer.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(writer).Encode(map[string]string{"error": "userId query parameter is required or use ?all=true"})
-		return
-	}
+		if strings.TrimSpace(viewerIDValue) != "" {
+			isLiked, err = handler.BlogLikeService.BlogLikeRepository.Exists(&model.BlogLike{
+				BlogID: blog.ID,
+				UserID: viewerIDValue,
+			})
+			if err != nil {
+				writer.WriteHeader(http.StatusInternalServerError)
+				json.NewEncoder(writer).Encode(map[string]string{
+					"error": "failed to check like status",
+				})
+				return
+			}
+		}
 
-	blogs, err := handler.BlogService.GetAllBlogs(viewerIDValue)
-	if err != nil {
-		println("Error while getting blogs")
-		writer.Header().Set("Content-Type", "application/json")
-		writer.WriteHeader(http.StatusInternalServerError)
-		json.NewEncoder(writer).Encode(map[string]string{"error": err.Error()})
-		return
+		response = append(response, BlogResponse{
+			ID:          blog.ID,
+			AuthorID:    blog.AuthorID,
+			Title:       blog.Title,
+			Description: blog.Description,
+			CreatedAt:   blog.CreatedAt,
+			Images:      blog.Images,
+			LikesCount:  likesCount,
+			IsLiked:     isLiked,
+		})
 	}
 
 	writer.Header().Set("Content-Type", "application/json")
 	writer.WriteHeader(http.StatusOK)
-	json.NewEncoder(writer).Encode(blogs)
+	json.NewEncoder(writer).Encode(response)
 }
 
 func (handler *BlogHandler) ToggleLike(writer http.ResponseWriter, req *http.Request) {
@@ -90,13 +118,13 @@ func (handler *BlogHandler) ToggleLike(writer http.ResponseWriter, req *http.Req
 	}
 
 	// 2. Validacija
-	if like.BlogID == uuid.Nil || like.UserID == uuid.Nil {
+	if like.BlogID == uuid.Nil || strings.TrimSpace(like.UserID) == "" {
 		http.Error(writer, "Missing blogId or userId", http.StatusBadRequest)
 		return
 	}
 
 	// 3. Toggle like
-	isLiked, err := handler.BlogLikeService.ToggleLike(&like)
+	isLiked, err := handler.BlogLikeService.ToggleLikeSaga(&like)
 	if err != nil {
 		http.Error(writer, "Error while toggling like", http.StatusInternalServerError)
 		return
@@ -133,6 +161,7 @@ func (handler *BlogHandler) ToggleLike(writer http.ResponseWriter, req *http.Req
 
 func (handler *BlogHandler) GetByID(writer http.ResponseWriter, req *http.Request) {
 	vars := mux.Vars(req)
+
 	blogID, err := uuid.Parse(vars["blogId"])
 	if err != nil {
 		writer.WriteHeader(http.StatusBadRequest)
@@ -140,26 +169,64 @@ func (handler *BlogHandler) GetByID(writer http.ResponseWriter, req *http.Reques
 	}
 
 	viewerIDValue := req.URL.Query().Get("userId")
-	if viewerIDValue == "" {
+	if strings.TrimSpace(viewerIDValue) == "" {
 		writer.WriteHeader(http.StatusBadRequest)
-		json.NewEncoder(writer).Encode(map[string]string{"error": "userId query parameter is required"})
+		json.NewEncoder(writer).Encode(map[string]string{
+			"error": "userId query parameter is required",
+		})
 		return
 	}
 
 	blog, err := handler.BlogService.GetByID(blogID)
 	if err != nil {
 		writer.WriteHeader(http.StatusNotFound)
-		json.NewEncoder(writer).Encode(map[string]string{"error": "blog not found"})
+		json.NewEncoder(writer).Encode(map[string]string{
+			"error": "blog not found",
+		})
 		return
 	}
 
 	if !handler.BlogService.CanViewBlog(viewerIDValue, blog) {
 		writer.WriteHeader(http.StatusForbidden)
-		json.NewEncoder(writer).Encode(map[string]string{"error": "user can read only blogs of followed users"})
+		json.NewEncoder(writer).Encode(map[string]string{
+			"error": "user can read only blogs of followed users",
+		})
 		return
+	}
+
+	likesCount, err := handler.BlogLikeService.BlogLikeRepository.CountByBlogID(blog.ID)
+	if err != nil {
+		writer.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(writer).Encode(map[string]string{
+			"error": "failed to count likes",
+		})
+		return
+	}
+
+	isLiked, err := handler.BlogLikeService.BlogLikeRepository.Exists(&model.BlogLike{
+		BlogID: blog.ID,
+		UserID: viewerIDValue,
+	})
+	if err != nil {
+		writer.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(writer).Encode(map[string]string{
+			"error": "failed to check like status",
+		})
+		return
+	}
+
+	response := BlogResponse{
+		ID:          blog.ID,
+		AuthorID:    blog.AuthorID,
+		Title:       blog.Title,
+		Description: blog.Description,
+		CreatedAt:   blog.CreatedAt,
+		Images:      blog.Images,
+		LikesCount:  likesCount,
+		IsLiked:     isLiked,
 	}
 
 	writer.Header().Set("Content-Type", "application/json")
 	writer.WriteHeader(http.StatusOK)
-	json.NewEncoder(writer).Encode(blog)
+	json.NewEncoder(writer).Encode(response)
 }

@@ -21,21 +21,24 @@ func (repo *BlogRepository) CreateBlog(blog *model.Blog) error {
 	return nil
 }
 
+/*
+GetAllBlogs now gets only published blogs
+*/
 func (repo *BlogRepository) GetAllBlogs() ([]model.Blog, error) {
 	var blogs []model.Blog
 
 	result := repo.DatabaseConnection.
 		Preload("Images").
+		Where("status = ?", model.BlogStatusPublished).
 		Order("created_at desc").
 		Find(&blogs)
 
-	if result.Error != nil {
-		return nil, result.Error
-	}
-
-	return blogs, nil
+	return blogs, result.Error
 }
 
+/*
+GetBlogsByAuthorIDs now gets only published blogs for an author
+*/
 func (repo *BlogRepository) GetBlogsByAuthorIDs(authorIDs []string) ([]model.Blog, error) {
 	var blogs []model.Blog
 
@@ -45,17 +48,12 @@ func (repo *BlogRepository) GetBlogsByAuthorIDs(authorIDs []string) ([]model.Blo
 
 	result := repo.DatabaseConnection.
 		Preload("Images").
-		Where("author_id IN ?", authorIDs).
+		Where("author_id IN ? AND status = ?", authorIDs, model.BlogStatusPublished).
 		Order("created_at desc").
 		Find(&blogs)
 
-	if result.Error != nil {
-		return nil, result.Error
-	}
-
-	return blogs, nil
+	return blogs, result.Error
 }
-
 
 func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	var blog model.Blog
@@ -76,4 +74,9 @@ func (repo *BlogRepository) GetByID(id uuid.UUID) (*model.Blog, error) {
 	return &blog, nil
 }
 
-
+func (repo *BlogRepository) UpdateStatus(id uuid.UUID, status model.BlogStatus) error {
+	return repo.DatabaseConnection.
+		Model(&model.Blog{}).
+		Where("id = ?", id).
+		Update("status", status).Error
+}

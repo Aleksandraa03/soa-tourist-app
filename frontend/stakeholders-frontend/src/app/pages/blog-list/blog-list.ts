@@ -40,8 +40,10 @@ export class BlogListComponent implements OnInit {
     this.errorMessage = '';
     this.currentUserId = this.resolveUserId();
 
+    if (this.currentUserId === undefined) return;
+
     // Učitaj SVE blogove od svih korisnika
-    this.blogService.getBlogs(undefined, true).subscribe({
+    this.blogService.getBlogs(this.currentUserId).subscribe({
       next: (blogs) => {
         this.blogs = blogs;
         this.loadAuthorNames(blogs);
