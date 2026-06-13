@@ -199,6 +199,46 @@ services:
     networks: 
       - soa-network
 
+  loki:
+    image: grafana/loki:2.9.6
+    container_name: loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./observability/loki/loki-config.yml:/etc/loki/local-config.yml
+      - loki-data:/loki
+    command: -config.file=/etc/loki/local-config.yml
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  promtail:
+    image: grafana/promtail:2.8.7
+    container_name: promtail
+    volumes:
+      - ./observability/promtail/promtail-config.yml:/etc/promtail/config.yml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - loki
+    restart: unless-stopped
+    networks:
+      - soa-network
+
 networks:
   soa-network:
     driver: bridge
@@ -209,3 +249,5 @@ volumes:
   tour-mongo-data:
   neo4j-data:
   neo4j-logs:
+  loki-data:
+  grafana-data:
