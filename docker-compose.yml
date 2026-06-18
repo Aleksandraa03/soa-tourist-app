@@ -273,6 +273,32 @@ services:
     networks:
       - soa-network
 
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    restart: unless-stopped
+    networks:
+      - soa-network
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+    volumes:
+      - /:/host:ro
+    command:
+      - "--path.rootfs=/host"
+    restart: unless-stopped
+    networks:
+      - soa-network
+
 networks:
   soa-network:
     driver: bridge
